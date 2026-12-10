@@ -2,7 +2,7 @@
 
 Free, open-source AI coding skills for **Vue.js/WeWeb component development** and **git workflow with Conventional Commits**.
 
-These skills work with any AI coding assistant that reads Markdown instructions. Seven skills cover Vue.js/WeWeb component development, git workflow with Conventional Commits, AI writing patterns, generated code review, agent process review and remote MCP servers.
+These skills work with any AI coding assistant that reads Markdown instructions. Eight skills cover Vue.js/WeWeb component development, git workflow with Conventional Commits, AI writing patterns, generated code review, agent process review, remote MCP servers and the official WhatsApp API setup.
 
 ---
 
@@ -19,6 +19,7 @@ These skills work with any AI coding assistant that reads Markdown instructions.
 | [ai-code-vices](skills/ai-code-vices/SKILL.md) | Review generated source code for 13 vices, each with a symptom, a fix and a portable detector that runs on any git repository. |
 | [ai-agent-vices](skills/ai-agent-vices/SKILL.md) | Review the process an AI agent follows for 18 vices that let a wrong result pass as done, from a green check over an empty set to a fix spiral. |
 | [mcp-remote-server](skills/mcp-remote-server/SKILL.md) | Build a remote MCP server that several users of an existing app connect to, with per-user read/write permissions, an access admin screen and a usage log, on Supabase Edge Functions, a closed proxy or Cloudflare Workers. Covers mandatory human confirmation of sensitive tools (preview and single use, confirmed on a page with an authenticator code or in the chat), an aggregator MCP that republishes another MCP's tools with the person's own credential (full catalog, per-profile subset, or tool search plus dispatcher, all through one authorization pipeline), idle connection expiry, rate limits that brake instead of refusing, private files and deployment. |
+| [whatsapp-cloud-api-setup](skills/whatsapp-cloud-api-setup/SKILL.md) | Set up the official WhatsApp Business Platform (Cloud API) on Meta in the order that works: verified portfolio, app, webhook, system user, WhatsApp account, payment and a disposable phone number. Covers number limits and send levels, the hidden step that ties a number to the app, and how to drive the screens with a browser agent. |
 
 ### Reference Libraries
 
@@ -52,7 +53,7 @@ cp -r skills/* "$T/.claude/skills/"
 cp libraries/*.md "$T/.claude/libraries/"
 ```
 
-The skills become available as `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices` and `/mcp-remote-server`.
+The skills become available as `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server` and `/whatsapp-cloud-api-setup`.
 
 ### Codex, Antigravity and Gemini CLI
 

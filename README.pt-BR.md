@@ -19,6 +19,7 @@ Funcionam com qualquer assistente de IA que leia Markdown. Sete skills cobrem de
 | [ai-code-vices](skills/ai-code-vices/SKILL.md) | Revisar codigo gerado contra 13 vicios, cada um com sintoma, correcao e um detector portatil que roda em qualquer repositorio git. |
 | [ai-agent-vices](skills/ai-agent-vices/SKILL.md) | Revisar o processo que um agente de IA segue contra 18 vicios que deixam um resultado errado passar como pronto, do gate verde sobre conjunto vazio a espiral de correcao. |
 | [mcp-remote-server](skills/mcp-remote-server/SKILL.md) | Construir um servidor MCP remoto ao qual varios usuarios de um app existente se conectam, com permissao de leitura e escrita por usuario, tela de gestao de acesso e trilha de uso, em Supabase Edge Functions, proxy fechado ou Cloudflare Workers. Cobre a confirmação obrigatória de ação sensível (prévia e uso único, confirmada numa página com código do autenticador ou no próprio chat), o MCP agregador que republica as ferramentas de outro MCP com a credencial da própria pessoa (catálogo inteiro, subconjunto por perfil ou busca de ferramenta com despachante, sempre pelo mesmo pipeline de autorização), a expiração de conexão sem uso, o limite de chamadas que freia sem recusar, arquivos privados e a publicação. |
+| [whatsapp-cloud-api-setup](skills/whatsapp-cloud-api-setup/SKILL.md) | Configurar a API oficial do WhatsApp (Cloud API) na Meta na ordem que funciona: portfolio verificado, app, webhook, usuario do sistema, conta do WhatsApp, pagamento e numero descartavel. Cobre limites de numeros e de envio, o passo escondido que liga o numero ao app e como conduzir as telas com um agente de navegador. |
 
 ### Bibliotecas de Referencia
 
@@ -52,7 +53,7 @@ cp -r skills/* "$T/.claude/skills/"
 cp libraries/*.md "$T/.claude/libraries/"
 ```
 
-As skills ficam disponiveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices` e `/mcp-remote-server`.
+As skills ficam disponiveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server` e `/whatsapp-cloud-api-setup`.
 
 ### Codex, Antigravity e Gemini CLI
 
