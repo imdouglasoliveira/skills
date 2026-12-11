@@ -44,7 +44,13 @@ Add a remote MCP server integration in Account Settings -> Integrations -> MCP.
 Supports OAuth 2.1 authorization code flow or direct Worker endpoints with `workers-oauth-provider`.
 
 ### ChatGPT
-In Custom GPT Actions or developer settings, add an action pointing to the remote MCP URL or OpenAPI/MCP proxy endpoint.
+Settings > Apps and connectors (the Plugins screen; the Codex desktop app uses the same form). Create a custom MCP server with the server URL and authentication **OAuth**. The form discovers the endpoints from the server's metadata and offers CIMD or DCR for client registration.
+
+- Account: a connector with write tools needs a Business or Enterprise/Edu workspace; on Business only an admin or owner creates it, and developer mode must be turned on by the workspace admin. Check this before debugging the server.
+- The form reads `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` and `/.well-known/openid-configuration` before it creates the client. "Some app settings were rejected. Check the server URL or tunnel ID, the icon and the authentication settings" appears at this step, and the server receives no `/register` call. The usual cause on a hand-written server is an `openid-configuration` that is not real OIDC (see `auth-modes.md`, section 12).
+- Type the URL exactly as the protected-resource metadata announces `resource` (same trailing slash or none).
+- ChatGPT asks for confirmation before every write and freezes the tool list at connect time: after a catalog change, use the connector's refresh option.
+- Proof: level 3 with a real tool call and its usage-log row, as for any client.
 
 ### Codex
 Configured in `.codex/config.json`:

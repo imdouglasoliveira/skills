@@ -17,7 +17,7 @@ do-not-use-for:
   - auditing the MCP configuration of a client
   - a Cloudflare Worker that is not an MCP server
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   license: MIT
 ---
 
@@ -188,10 +188,10 @@ Judgment calls, not defaults: propose them to the owner, apply when they fit.
 
 | Reference | When to read |
 |---|---|
-| `references/protocol.md` | Protocol specification `2026-07-28`, backwards compatibility, error codes, request deadline, prompts |
-| `references/tool-contract.md` | Tool schema definitions, scope mapping, output structures, cut notice pagination, egress, uploads, output shaping, metered tools, idempotency, rate limits that brake |
+| `references/protocol.md` | Protocol specification `2026-07-28`, backwards compatibility, error codes, request deadline, prompts, MRTR, legacy-only servers, Tasks extension |
+| `references/tool-contract.md` | Tool schema definitions, scope mapping, output structures, cut notice pagination, egress, uploads, output shaping, metered tools, idempotency, rate limits that brake, tools called from code (Code Mode, programmatic tool calling) |
 | `references/confirmation.md` | Mandatory human confirmation for sensitive tools: classes, pending-action record, flow, previews, second factor, replay protection, tests, in-chat variant |
-| `references/auth-modes.md` | Four auth modes, selection matrix, CIMD/DCR, PKCE, error semantics, loopback, PAT checklist, idle expiry, second authorization at an origin |
+| `references/auth-modes.md` | Four auth modes, selection matrix, CIMD/DCR, PKCE, error semantics, loopback, PAT checklist, idle expiry, second authorization at an origin, discovery documents (no fake OIDC, `offline_access`, `iss` on every response) |
 | `references/permissions.md` | Three-layer permissions, ceiling modes deny/allow, exact scope matching, effectiveScopes, entry points, RLS vs helper, origin domains, role gates, per-call access re-check |
 | `references/runtime-supabase.md` | Edge Functions, `verify_jwt = false`, user session, dual audience, deploy order |
 | `references/runtime-proxy.md` | Closed routes allowlist, headers filtering, Deno and Worker proxy |
@@ -199,7 +199,7 @@ Judgment calls, not defaults: propose them to the owner, apply when they fit.
 | `references/access-screens.md` | User ceiling administration, consent page, my connections, confirmation page, allow/remove/block, audit history |
 | `references/usage-log.md` | Audit trail schema, argument redaction, error references, observability, purge retention |
 | `references/testing.md` | Testing strategy, test layers, matrix derivation, catalog contract tests, guard proofs through the real route, burst tests, fixture hygiene |
-| `references/clients.md` | Client configuration (Claude Code, claude.ai, ChatGPT, Codex, Antigravity), tool-list refresh |
+| `references/clients.md` | Client configuration (Claude Code, claude.ai, ChatGPT, Codex, Antigravity), ChatGPT account requirements and rejection message, tool-list refresh |
 | `references/deploy.md` | Pipeline order, smoke checks, expansion-only migrations, credentials and bootstrap |
 | `references/lessons.md` | Production incidents, root cause analysis, anti-patterns, fixes |
 | `references/aggregator-relay.md` | Republishing another MCP's tools by relay: prefixing, classification, destructive release, per-person OAuth to the origin, token refresh, timeouts, error translation, attachments, action-catalog variant |

@@ -19,12 +19,18 @@ This reference details the four authentication modes supported for remote MCP se
 
 Client ID Metadata Documents (CIMD) are the preferred registration mechanism. Dynamic Client Registration (DCR) is maintained solely as a deprecated fallback for older tooling. When supporting DCR, the server must validate the client's `application_type` (e.g. `web` or `native`).
 
+- **CIMD**: the client sends an HTTPS URL as `client_id`; the authorization server fetches that document, checks that `client_id` inside it equals the URL, and allows only the `redirect_uris` it lists. Announce `client_id_metadata_document_supported: true` in the authorization server metadata. ChatGPT prioritizes CIMD when it is announced; its document lists `token_endpoint_auth_methods_supported` (`none`, `private_key_jwt`) and ChatGPT picks from the intersection with yours, so `none` with PKCE is enough for a public client.
+- **DCR side effect**: every connection registers a new client row. Cap `/register` per hour and purge clients that never received a token.
+- Keep DCR while clients that do not speak CIMD (older CLIs) are in use; serving both is allowed.
+
 ---
 
 ## 3. PKCE and Issuer Validation
 
 - All authorization code flows require PKCE with code challenge method `S256`. Plain text challenges must be rejected.
 - To prevent authorization code injection and mix-up attacks according to RFC 9207, the authorization response must include the parameter `iss` matching the authorization server issuer URL.
+- Announce `authorization_response_iss_parameter_supported: true` only when `iss` goes out in **every** authorization response, success and error (`access_denied` included). Clients compare it as an exact string: no normalizing of trailing slash, path, port or case. URL-encode the value in the redirect.
+- The issuer in the metadata, the entry in `authorization_servers` and the `iss` sent back must be the same string. ChatGPT uses its stable redirect URI (`https://chatgpt.com/connector_platform_oauth_redirect`) only when this holds; otherwise it uses a per-connection one (`https://chatgpt.com/connector/oauth/{callback_id}`). Accept both in the redirect check.
 
 ---
 
@@ -109,3 +115,21 @@ An aggregator is an OAuth client of the origin system, separate from the auth mo
 confidential client, PKCE S256, an opaque single-use `state` stored hashed, a return page inside the host
 app (not a function URL), and a step-up for people who have a factor. Details and token rotation rules:
 `aggregator-relay.md`, section 6.
+
+---
+
+## 12. Discovery Documents
+
+Publish only the discovery documents your server really implements. Clients decide how to talk to you from them, and a document that promises more than the server does breaks the connection before any code of yours runs.
+
+| Document | Serve it when | Contents that clients check |
+|---|---|---|
+| `/.well-known/oauth-protected-resource` (also via `resource_metadata` in the 401) | always | `resource` (the exact MCP URL), `authorization_servers` (the issuer), `scopes_supported` |
+| `/.well-known/oauth-authorization-server` (RFC 8414; with path insertion when the issuer has a path, e.g. `/.well-known/oauth-authorization-server/oauth`) | always | `issuer`, `authorization_endpoint`, `token_endpoint`, `code_challenge_methods_supported: ["S256"]`, `token_endpoint_auth_methods_supported`, `registration_endpoint` (DCR), `client_id_metadata_document_supported` (CIMD), `authorization_response_iss_parameter_supported` |
+| `/.well-known/openid-configuration` | only when the server is a real OpenID provider | everything above plus `jwks_uri`, `id_token_signing_alg_values_supported`, `subject_types_supported`, the `openid` scope and, for workspace domain checks, `userinfo_endpoint` and the `email` scope |
+
+Rules:
+
+- Do not answer `openid-configuration` with a copy of the OAuth document. ChatGPT reads it, switches its form to OIDC, requests every scope advertised there and rejects the configuration when the OIDC parts are missing. Return 404 instead; RFC 8414 discovery comes first for every MCP client.
+- Advertise `offline_access` in `scopes_supported` when you issue refresh tokens, and accept it in `/authorize` without storing it as a permission scope (it is not a domain of the permission catalog).
+- Clients cache these documents; send a short `Cache-Control` (minutes) so a fix reaches them the same day.

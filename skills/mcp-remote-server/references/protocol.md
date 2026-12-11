@@ -63,4 +63,22 @@ Advertise `capabilities.prompts` only when `prompts/list` and `prompts/get` both
 
 ## 8. Elicitation and Confirmation
 
-Stateless JSON-only servers cannot use `elicitation`, and some clients decline it automatically. Human confirmation of sensitive calls is done out of band (see `confirmation.md`, section 1).
+In the legacy eras a stateless JSON-only server cannot use `elicitation`: it needs a server-to-client request on an open stream, and some clients decline it automatically. In `2026-07-28` Multi Round-Trip Requests (MRTR) replace that request: the server answers `tools/call` with `resultType: "input_required"` and `inputRequests`, and the client retries the same call with `inputResponses`. Carry anything you need across the retry in `requestState`, and bind it to the user, connection, tool and argument hash like a confirmation id.
+
+MRTR does not replace the confirmation gate (N-04): it is one more place where the user can answer, and only for clients that speak `2026-07-28`. Keep the host-app page or the in-chat two-step as the path every client can use (see `confirmation.md`, sections 1 and 16).
+
+---
+
+## 9. Legacy-Only Servers
+
+A server that implements only `2025-06-18` stays valid: clients on `2026-07-28` try a modern request first and fall back to `initialize` when the answer is not a recognized modern error. While you serve only one era:
+
+- Answer `initialize` with that one version. Echoing a newer version you do not implement is the real error.
+- Keep `GET` at 405 and never mint a session id; the server then already behaves like the stateless core, and the later migration is limited to `server/discover`, the `Mcp-Method`/`Mcp-Name` check, `_meta` and the result metadata.
+- Plan the migration inside the twelve-month deprecation window. What it buys: header routing and metering in the proxy without parsing bodies, cacheable `tools/list` (stable prompt cache in clients), and the Tasks extension, which Claude Code runs in the background only for servers connected on `2026-07-28`.
+
+---
+
+## 10. Tasks (extension)
+
+Long jobs (imports, exports, bulk sends) can return a task handle under the `io.modelcontextprotocol/tasks` extension; the client polls `tasks/get` and sends input with `tasks/update`. Without the extension, the established pattern still works: return a job id at once and expose a read tool for the result. Either way the job runs under the caller's identity and scope, and its completion writes the usage-log row.
