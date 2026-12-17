@@ -22,6 +22,7 @@ Restrict the production environment to the main branch, and end the pipeline wit
 - An unauthenticated `POST` to the MCP route returns 401 with the `WWW-Authenticate` challenge.
 - The protected-resource metadata `resource` equals the public URL byte for byte (N-05).
 - After a catalog change, refresh the tool list in each client (`clients.md`, section 4).
+- A probe from your own machine does not prove a hosted client can reach you: a CDN bot filter judges the client's network. Connect each hosted client once (level 3 in `clients.md`) and check the CDN events for its calls (`edge-bot-protection.md`).
 
 ---
 

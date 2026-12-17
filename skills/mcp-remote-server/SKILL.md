@@ -17,7 +17,7 @@ do-not-use-for:
   - auditing the MCP configuration of a client
   - a Cloudflare Worker that is not an MCP server
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   license: MIT
 ---
 
@@ -123,6 +123,7 @@ tool, and keep `full`. Profiles, a circuit breaker and several origins
 9. **Clients** - configure each client to the three-level proof standard; after publishing, refresh each client's tool list.
 
 Release through the pipeline in `references/deploy.md`: migrations before code, then smoke.
+When a CDN sits in front of the host, connect each hosted AI client once before announcing it: a bot filter can refuse their server-side calls while your own probes pass (`references/edge-bot-protection.md`).
 
 Aggregator (Step 3b only): build it after step 7 and before step 8. Order inside it: origin domain in
 the ceiling, external account tables and encryption, connect flow, pure republish modules, dispatcher,
@@ -195,11 +196,12 @@ Judgment calls, not defaults: propose them to the owner, apply when they fit.
 | `references/permissions.md` | Three-layer permissions, ceiling modes deny/allow, exact scope matching, effectiveScopes, entry points, RLS vs helper, origin domains, role gates, per-call access re-check |
 | `references/runtime-supabase.md` | Edge Functions, `verify_jwt = false`, user session, dual audience, deploy order |
 | `references/runtime-proxy.md` | Closed routes allowlist, headers filtering, Deno and Worker proxy |
+| `references/edge-bot-protection.md` | CDN bot filter in front of the host (Cloudflare Bot Fight Mode): why hosted AI clients get a 403 on `/register`, how to read the real error, allowlisting the client's published egress ranges without turning the filter off |
 | `references/runtime-cloudflare.md` | Worker + D1 + R2 + KV, `createMcpHandler`, tenant isolation helper, OAuth state in KV vs D1, rate-limit binding, platform flags, queues |
 | `references/access-screens.md` | User ceiling administration, consent page, my connections, confirmation page, allow/remove/block, audit history |
 | `references/usage-log.md` | Audit trail schema, argument redaction, error references, observability, purge retention |
 | `references/testing.md` | Testing strategy, test layers, matrix derivation, catalog contract tests, guard proofs through the real route, burst tests, fixture hygiene |
-| `references/clients.md` | Client configuration (Claude Code, claude.ai, ChatGPT, Codex, Antigravity), ChatGPT account requirements and rejection message, tool-list refresh |
+| `references/clients.md` | Client configuration (Claude Code, claude.ai, ChatGPT, Codex, Antigravity), ChatGPT account requirements, where the real rejection reason is, tool-list refresh |
 | `references/deploy.md` | Pipeline order, smoke checks, expansion-only migrations, credentials and bootstrap |
 | `references/lessons.md` | Production incidents, root cause analysis, anti-patterns, fixes |
 | `references/aggregator-relay.md` | Republishing another MCP's tools by relay: prefixing, classification, destructive release, per-person OAuth to the origin, token refresh, timeouts, error translation, attachments, action-catalog variant |
@@ -219,6 +221,7 @@ Judgment calls, not defaults: propose them to the owner, apply when they fit.
 | `templates/js/aggregator-discovery.mjs` | Exposure choice, `tool_ref` format, registry with collision skip, tokenizer, deterministic ranking with truncation notice | Score weights, stop words, result cap |
 | `templates/js/aggregator-policy.mjs` | Dispatcher bridge into the existing pipeline, dispatcher pending text, per-origin circuit breaker | Injected `runPipeline` and `refuse`, breaker threshold and cooldown |
 | `templates/js/proxy-routes.mjs` | Closed routing table, header filtering | Upstream target URLs |
+| `templates/js/ip-allowlist-sync.mjs` | Published egress list to Cloudflare IP access rules (Allow), prefix expansion, dry run, removal of stale rules by note prefix | Source URL, note prefix, schedule |
 | `templates/sql/mcp_core.sql` | Postgres schema, RLS setup, security definer RPCs | fn_mcp_is_admin() and domain seed rows |
 | `templates/sql/mcp_core.sql` (confirmation block) | `mcp_confirmations`, create/consume/read/decide functions | Class list, windows, second-factor claim check, delegated-session check |
 | `templates/d1/mcp_core.sql` | SQLite/D1 schema for Cloudflare Workers, confirmation table and consume statement | Domain seed rows; read/decide live in the host app's backend |

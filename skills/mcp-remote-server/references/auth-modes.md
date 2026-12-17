@@ -130,6 +130,6 @@ Publish only the discovery documents your server really implements. Clients deci
 
 Rules:
 
-- Do not answer `openid-configuration` with a copy of the OAuth document. ChatGPT reads it, switches its form to OIDC, requests every scope advertised there and rejects the configuration when the OIDC parts are missing. Return 404 instead; RFC 8414 discovery comes first for every MCP client.
+- Do not answer `openid-configuration` with a copy of the OAuth document. ChatGPT reads it and requests every OIDC scope advertised there, which the server cannot honor. Return 404 instead; RFC 8414 discovery comes first for every MCP client. This alone did not explain a ChatGPT refusal in production: that one was a CDN bot filter (`edge-bot-protection.md`).
 - Advertise `offline_access` in `scopes_supported` when you issue refresh tokens, and accept it in `/authorize` without storing it as a permission scope (it is not a domain of the permission catalog).
 - Clients cache these documents; send a short `Cache-Control` (minutes) so a fix reaches them the same day.

@@ -40,6 +40,7 @@ If deploying the proxy onto Deno Deploy:
 If deploying the proxy as a Cloudflare Worker:
 - Deploy manually using `wrangler deploy` to maintain strict release control.
 - Setting up a custom domain in front of a Worker requires an active Cloudflare zone for that domain (via Custom Domain bindings).
+- The zone's bot settings run before the Worker. Bot Fight Mode can challenge AI clients' server-side calls (ChatGPT's `POST /register`), and the challenge never shows in the Worker's logs: read `edge-bot-protection.md` before publishing the host for a new client.
 
 ---
 
