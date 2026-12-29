@@ -1,7 +1,7 @@
 ---
 name: rest-api-standard
-description: "Use ao desenhar, revisar, evoluir ou auditar API REST: endpoint, rota HTTP, contrato OpenAPI, erro, paginacao, idempotencia. Traz 29 regras conferiveis e a base deduzida pela stack."
-argument-hint: "[desenhar|revisar|evoluir|auditar] [rota ou API]"
+description: "Design, review, evolve or audit a REST API: endpoints, OpenAPI, errors, pagination, idempotency. 29 checkable rules. Triggers: API REST, rota HTTP, contrato OpenAPI, auditar API."
+argument-hint: "[design|review|evolve|audit] [route or API]"
 use-when:
   - creating or reviewing an HTTP route, its OpenAPI contract, error format, pagination or safe writes
   - auditing every route of an API against numbered rules, with proof for each finding
@@ -14,87 +14,88 @@ metadata:
   license: MIT
 ---
 
-# REST API: padrao de contrato
+# REST API: contract standard
 
-Uma API, um contrato. A skill diz **como desenhar e conferir** rotas HTTP; o projeto traz os fatos (dominio, stack,
-consumidores). Prosa em pt-BR; rota, campo, enum, codigo de erro e `detail` em ingles.
+One API, one contract. The skill says **how to design and check** HTTP routes; the project brings the facts (domain,
+stack, consumers). Answer in the user's language; keep route, field, enum, error code and `detail` in English.
 
-## Modos
+## Modes
 
-| Modo | Quando | Saida |
+| Mode | When | Output |
 |---|---|---|
-| desenhar | rota ou API nova | contrato primeiro (recurso, metodo, status, erro), depois o codigo |
-| revisar | rota ou diff pronto | achados citando a regra R-xx e o arquivo e linha |
-| evoluir | API publicada que muda | o que quebra, o que so adiciona, aviso e versao nova |
-| auditar | todas as rotas de uma API | relatorio por rota: regra, prova, gravidade. So leitura, nao altera arquivo |
+| design | new route or API | contract first (resource, method, status, error), then the code |
+| review | finished route or diff | findings that cite rule R-xx, the file and the line |
+| evolve | published API that changes | what breaks, what only adds, notice and new version |
+| audit | every route of an API | report per route: rule, proof, severity. Read-only, changes no file |
 
-Gravidade: `bloqueia` (fere regra numerada), `corrigir`, `sugestao`. Achado sem prova (arquivo e linha, ou rota) nao entra.
+Severity: `blocks` (breaks a numbered rule), `fix`, `suggestion`. A finding with no proof (file and line, or route) stays out.
 
-## Base pela stack (R-28)
+## Base from the stack (R-28)
 
-Nao ha menu de frameworks. Deduza e informe a base e a evidencia em uma linha.
+There is no framework menu. Infer the base and state it with its evidence in one line.
 
-1. Evidencia, nesta ordem: decisao registrada na documentacao do projeto; framework instalado e em uso; lugar de
-   publicacao (`wrangler.*`, `Dockerfile`, configuracao de servidor); linguagem.
-2. A tabela decide:
+1. Evidence, in this order: a decision recorded in the project documentation; a framework installed and in use; the
+   deployment target (`wrangler.*`, `Dockerfile`, server configuration); the language.
+2. The table decides:
 
-| A stack mostra | Base |
+| The stack shows | Base |
 |---|---|
-| API que ja existe, com framework em uso | o mesmo |
-| Cloudflare Workers | Hono com `@hono/zod-openapi` |
-| Servidor Node de longa duracao | Fastify com `@fastify/swagger` |
+| An API that already exists, with a framework in use | the same one |
+| Cloudflare Workers | Hono with `@hono/zod-openapi` |
+| Long-running Node server | Fastify with `@fastify/swagger` |
 
-Python: o framework do projeto; sem um, FastAPI.
+Python: the project's framework; with none, FastAPI.
 
-3. Pergunte so quando falta o lugar de publicacao, e a pergunta e uma: **onde a API vai rodar?** Nunca pergunte qual framework usar.
-4. Framework instalado que nao combina com a publicacao: mostre o conflito e o custo; nao migre.
-5. Escolha explicita do dono do projeto vence, com o risco dito uma vez.
+3. Ask only when the deployment target is missing, and it is one question: **where will the API run?** Never ask which framework to use.
+4. An installed framework that does not fit the deployment target: show the conflict and the cost; do not migrate.
+5. An explicit choice by the project owner wins, with the risk stated once.
 
-## Precedencia
+## Precedence
 
-Contrato do projeto com consumidor em producao vence esta skill: registre o desvio com motivo e siga o contrato do
-projeto. Em API em construcao, a skill aponta a diferenca de cada ponto para as regras abaixo e o dono decide.
+A project contract with a consumer in production wins over this skill: record the deviation with its reason and follow
+the project contract. In an API under construction, the skill points out where each item differs from the rules below
+and the owner decides.
 
-## Regras
+## Rules
 
-Conferencia: `automatica` (auditor ou lint), `teste` (teste da API), `revisao` (leitura humana ou do agente).
+Check: `automatic` (auditor or lint), `test` (API test), `review` (read by a person or an agent).
 
-| # | Regra | Conferencia |
+| # | Rule | Check |
 |---|---|---|
-| R-01 | Contrato OpenAPI 3.1 gerado do codigo, com lint e tela Scalar | automatica |
-| R-02 | `operationId` unico em toda rota | automatica |
-| R-03 | `description` diz quando usar, efeito, permissao e filtro implicito | presenca automatica, qualidade na revisao |
-| R-04 | Um formato de erro na API inteira (`application/problem+json`), com `type` e `code` estaveis, um para cada problema | automatica |
-| R-05 | Status e cabecalhos corretos (`Location`, `Allow`, `WWW-Authenticate`); nunca `200` com erro dentro | automatica em parte |
-| R-06 | Erro tratado num lugar so, sem detalhe interno; falha prevista tem teste, desconhecida vira `500` generico com registro | teste |
-| R-07 | Lista paginada desde o inicio, com maximo e ordem estavel | automatica em parte |
-| R-08 | Filtro e ordenacao so por campos permitidos | teste |
-| R-09 | Autorizacao por objeto e por tenant no servidor, com teste de negacao | teste |
-| R-10 | Escrita que nao pode repetir exige `Idempotency-Key` gravada de forma atomica; a repeticao tambem passa por autorizacao | teste |
-| R-11 | `PATCH` sujeito a edicao simultanea usa `ETag` forte e `If-Match`: versao antiga da `412`, cabecalho ausente da `428` | teste |
-| R-12 | Acao de negocio e recurso proprio, em substantivo (`/cancellations`), nunca edicao livre de status; CRUD puro so em cadastro simples | revisao |
-| R-13 | Operacao longa responde `202` com recurso de acompanhamento | revisao |
-| R-14 | Depois de publicada, so adicao; quebra pede versao nova e aviso. Enum diz se pode ganhar valores | automatica, com `oasdiff` |
-| R-15 | Identificador da requisicao entra uma vez, vai para o log e volta na resposta | teste |
-| R-16 | Dinheiro em texto ou menor unidade; instante em ISO 8601 UTC, com sufixo `At` | revisao |
-| R-17 | Dado pessoal fora da URL; busca por ele vai no corpo de `POST` documentado como leitura | revisao |
-| R-18 | Regra de negocio e permissao na API, iguais para tela, MCP e agente | revisao |
-| R-19 | Rota, campo, enum, codigo de erro e `detail` em ingles; traducao na interface, com teste de cobertura | revisao |
-| R-20 | Acao de alto impacto tem previa sem efeito e confirmacao presa a ela | teste |
-| R-21 | Toda rota declara o acesso; sem declaracao a API nao sobe, e falha ao autorizar nega | automatica em parte |
-| R-22 | Webhook confere a assinatura no corpo bruto, guarda o evento com chave unica e so entao confirma | teste |
-| R-23 | Entrada tem schema e recusa campo desconhecido; corpo nao vai direto ao banco, e SQL nao vem do cliente | automatica em parte |
-| R-24 | Endereco vindo de fora so e buscado ou usado em redirecionamento depois de conferido | revisao |
-| R-25 | O contrato usa os termos do negocio e nao copia tabela | revisao |
-| R-26 | Unicidade e concorrencia sao garantidas pelo banco e viram erro de negocio, nunca `500` | teste |
-| R-27 | Lote declara se e tudo ou nada; item a item responde `207` com resultado e erro de cada um | teste |
-| R-28 | A base e deduzida da stack e registrada com a evidencia; sem menu | revisao |
-| R-29 | Tela, contrato OpenAPI e `llms.txt` exigem login em ambiente publicado; sem acesso configurado, respondem `404` | teste |
+| R-01 | OpenAPI 3.1 contract generated from the code, with lint and a Scalar page | automatic |
+| R-02 | A unique `operationId` on every route | automatic |
+| R-03 | `description` says when to use it, the effect, the permission and the implicit filter | presence automatic, quality in review |
+| R-04 | One error format across the whole API (`application/problem+json`), with stable `type` and `code`, one pair per problem | automatic |
+| R-05 | Correct status and headers (`Location`, `Allow`, `WWW-Authenticate`); never `200` with an error inside | partly automatic |
+| R-06 | Errors handled in one place, with no internal detail; an expected failure has a test, an unknown one becomes a generic `500` and is logged | test |
+| R-07 | Lists paginated from the start, with a maximum and a stable order | partly automatic |
+| R-08 | Filtering and sorting only on allowed fields | test |
+| R-09 | Authorization per object and per tenant on the server, with a denial test | test |
+| R-10 | A write that must not repeat requires an `Idempotency-Key` stored atomically; the replay also goes through authorization | test |
+| R-11 | A `PATCH` exposed to concurrent edits uses a strong `ETag` and `If-Match`: an old version gets `412`, a missing header gets `428` | test |
+| R-12 | A business action is its own resource, named with a noun (`/cancellations`), never a free status edit; plain CRUD only for simple records | review |
+| R-13 | A long-running operation answers `202` with a status resource | review |
+| R-14 | Once published, additions only; a breaking change needs a new version and notice. An enum says whether it can gain values | automatic, with `oasdiff` |
+| R-15 | The request identifier enters once, goes to the log and comes back in the response | test |
+| R-16 | Money as a string or in minor units; an instant in ISO 8601 UTC, with the `At` suffix | review |
+| R-17 | Personal data stays out of the URL; a search by it goes in the body of a `POST` documented as a read | review |
+| R-18 | Business rules and permissions live in the API, the same for the UI, MCP and agents | review |
+| R-19 | Route, field, enum, error code and `detail` in English; translation in the UI, with a coverage test | review |
+| R-20 | A high-impact action has a preview with no effect and a confirmation tied to it | test |
+| R-21 | Every route declares its access; without a declaration the API does not start, and a failure to authorize denies | partly automatic |
+| R-22 | A webhook checks the signature on the raw body, stores the event under a unique key and only then acknowledges | test |
+| R-23 | Input has a schema and rejects unknown fields; the body does not go straight to the database, and SQL does not come from the client | partly automatic |
+| R-24 | An address from outside is fetched or used in a redirect only after it is checked | review |
+| R-25 | The contract uses business terms and does not copy tables | review |
+| R-26 | Uniqueness and concurrency are guaranteed by the database and become business errors, never `500` | test |
+| R-27 | A batch states whether it is all or nothing; item by item answers `207` with the result and error of each | test |
+| R-28 | The base is inferred from the stack and recorded with its evidence; no menu | review |
+| R-29 | The docs page, OpenAPI contract and `llms.txt` require login in a published environment; with no access configured, they answer `404` | test |
 
-Recomendadas, fora da numeracao: `Retry-After` no `429`, selecao de campos em resposta grande, acoes permitidas agora na
-resposta de recurso com etapas, total da lista so quando alguem precisa.
+Recommended, outside the numbering: `Retry-After` on `429`, field selection in large responses, the actions allowed now
+in the response of a resource with stages, a list total only when someone needs it.
 
-## Erro (R-04), forma minima
+## Error (R-04), minimum shape
 
 ```json
 {
@@ -107,35 +108,35 @@ resposta de recurso com etapas, total da lista so quando alguem precisa.
 }
 ```
 
-`type` e `code` sao um par fixo: o ultimo segmento do `type` e o `code` em minusculas com hifen. `detail` ensina a
-corrigir e nunca traz mensagem de biblioteca, SQL ou pilha.
+`type` and `code` are a fixed pair: the last segment of `type` is `code` in lowercase with hyphens. `detail` teaches
+how to fix it and never carries a library message, SQL or a stack trace.
 
-## Referencias
+## References
 
-Abra so o que a pergunta pede, em `references/`:
+Open only what the question needs, in `references/`:
 
-| Pergunta | Arquivo |
+| Question | File |
 |---|---|
-| URL, metodo, status | [recursos-e-metodos.md](references/recursos-e-metodos.md) |
-| formato de erro, catalogo, idioma | [erros-e-idioma.md](references/erros-e-idioma.md) |
-| paginacao, filtro, ordenacao | [listagens.md](references/listagens.md) |
-| repeticao, `ETag`, lote, operacao longa | [escrita-segura.md](references/escrita-segura.md) |
-| o que quebra o contrato | [evolucao.md](references/evolucao.md) |
-| objeto, tenant, chave, webhook | [seguranca.md](references/seguranca.md) |
-| camadas, agregado, vocabulario do negocio | [dominio-e-camadas.md](references/dominio-e-camadas.md) |
-| API usada por agente ou MCP | [agentes-e-mcp.md](references/agentes-e-mcp.md) |
-| roteiro e relatorio de auditoria | [auditoria.md](references/auditoria.md) |
-| OpenAPI e Scalar de uso interno | [documentacao-interna.md](references/documentacao-interna.md) |
-| Hono em Workers | [hono-workers.md](references/hono-workers.md) |
-| Fastify em servidor Node | [fastify.md](references/fastify.md) |
+| URL, method, status | [resources-and-methods.md](references/resources-and-methods.md) |
+| error format, catalog, language | [errors-and-language.md](references/errors-and-language.md) |
+| pagination, filtering, sorting | [lists.md](references/lists.md) |
+| replay, `ETag`, batch, long-running operation | [safe-writes.md](references/safe-writes.md) |
+| what breaks the contract | [evolution.md](references/evolution.md) |
+| object, tenant, key, webhook | [security.md](references/security.md) |
+| layers, aggregate, business vocabulary | [domain-and-layers.md](references/domain-and-layers.md) |
+| API used by an agent or MCP | [agents-and-mcp.md](references/agents-and-mcp.md) |
+| audit procedure and report | [audit.md](references/audit.md) |
+| internal OpenAPI and Scalar | [internal-docs.md](references/internal-docs.md) |
+| Hono on Workers | [hono-workers.md](references/hono-workers.md) |
+| Fastify on a Node server | [fastify.md](references/fastify.md) |
 
-## Checklist de fechamento
+## Closing checklist
 
-- [ ] base informada com a evidencia, sem menu
-- [ ] contrato OpenAPI 3.1 gerado do codigo e com lint limpo
-- [ ] um formato de erro, cada falha prevista com `code` proprio
-- [ ] toda lista paginada, com filtro e ordenacao por campos permitidos
-- [ ] acesso declarado em cada rota, com teste de negacao
-- [ ] escrita repetivel com `Idempotency-Key`, ou justificada
-- [ ] mudanca em API publicada so adiciona, ou traz versao nova e aviso
-- [ ] cada achado de auditoria cita regra, prova e gravidade
+- [ ] base stated with its evidence, with no menu
+- [ ] OpenAPI 3.1 contract generated from the code and lint clean
+- [ ] one error format, each expected failure with its own `code`
+- [ ] every list paginated, with filtering and sorting on allowed fields
+- [ ] access declared on each route, with a denial test
+- [ ] repeatable write with `Idempotency-Key`, or justified
+- [ ] a change to a published API only adds, or brings a new version and notice
+- [ ] each audit finding cites the rule, the proof and the severity

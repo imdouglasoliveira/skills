@@ -1,6 +1,6 @@
-# Lint do contrato OpenAPI. Copie para a raiz do projeto da API.
-# Uso (ferramenta do projeto, nao da skill): npx @redocly/cli lint openapi.json
-# Complementa o auditar-openapi.mjs: este confere a forma do documento, o auditor confere as regras do padrao.
+# Lint for the OpenAPI contract. Copy it to the root of the API project.
+# Usage (a tool of the project, not of the skill): npx @redocly/cli lint openapi.json
+# Complements audit-openapi.mjs: this one checks the shape of the document, the auditor checks the standard's rules.
 extends:
   - recommended
 
