@@ -22,6 +22,7 @@ Funcionam com qualquer assistente de IA que leia Markdown. Dez skills cobrem des
 | [whatsapp-cloud-api-setup](skills/whatsapp-cloud-api-setup/SKILL.md) | Configurar a API oficial do WhatsApp (Cloud API) na Meta na ordem que funciona: portfolio verificado, app, webhook, usuario do sistema, conta do WhatsApp, pagamento e numero descartavel. Cobre limites de numeros e de envio, o passo escondido que liga o numero ao app e como conduzir as telas com um agente de navegador. |
 | [system-design](skills/system-design/SKILL.md) | Desenha um sistema a partir de números: requisitos com unidade e rótulo, estimativa de carga e armazenamento, o menor conjunto de componentes que atende, o que cada decisão piora e quando revisitar, e modos de falha. Quatro modos: `design`, `estimate`, `review` e `evolve`. Traz uma calculadora de estimativa, um verificador que aponta o que falta no documento (exigem Node.js), um modelo e um exemplo. O texto é em inglês, e a skill responde no idioma de quem pergunta. |
 | [rest-api-standard](skills/rest-api-standard/SKILL.md) | Desenha, revisa, evolui e audita API HTTP: um formato de erro só (RFC 9457), 29 regras numeradas e conferíveis, e a base deduzida da stack (Hono em Cloudflare Workers, Fastify em servidor Node). Quatro modos: `design`, `review`, `evolve` e `audit`. Traz código inicial testado para as duas bases e um auditor de OpenAPI 3.1 (exige Node.js, sem dependências). |
+| [guidance-messages](skills/guidance-messages/SKILL.md) | Escreve e revisa a mensagem que ajuda quem travou numa tela: nomeia o que falta com o verbo do controle, uma mensagem por estado, um tamanho para cada lugar (aviso do topo, campo, rodapé, painel estreito) e a saída. Exemplos em inglês e em pt-BR. |
 
 ### Bibliotecas de Referencia
 
@@ -55,7 +56,7 @@ cp -r skills/* "$T/.claude/skills/"
 cp libraries/*.md "$T/.claude/libraries/"
 ```
 
-As skills ficam disponiveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server`, `/whatsapp-cloud-api-setup`, `/system-design` e `/rest-api-standard`.
+As skills ficam disponiveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server`, `/whatsapp-cloud-api-setup`, `/system-design`, `/rest-api-standard` e `/guidance-messages`.
 
 ### Codex, Antigravity e Gemini CLI
 
