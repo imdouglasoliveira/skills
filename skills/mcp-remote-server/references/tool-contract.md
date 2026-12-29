@@ -199,3 +199,15 @@ A limit exists to stop a runaway loop, not to refuse a legitimate batch (a hundr
 - On the cap, return a tool result with `isError: true`, a `retry_after` in seconds and the text "Wait N seconds and continue", plus `Retry-After` when the refusal is HTTP. Models wait and resume; nothing is lost.
 - Keep a separate, lower counter for calls that notify third parties (only calls with notification on). A silent batch never touches it.
 - For large legitimate batches, offer a bulk tool with a preview (section 10) instead of raising the cap.
+
+---
+
+## 17. Tools Called From Code
+
+Clients increasingly call tools from code instead of one call per model turn: Claude Code's Code Mode, programmatic tool calling on the Claude API, Cloudflare's Code Mode. The code chains calls and returns only what the model needs. The server keeps the same protocol; what changes is how much code can rely on its output:
+
+- `structuredContent` always matches the published `outputSchema`, on every path (empty list, truncated list, pending confirmation). A contract test calls list and summary tools and validates the real result against the schema.
+- Pagination and warnings live in fields (`cut`, `next_cursor`, `notice`), never only in text, so a loop can page to the end.
+- Errors keep one shape (`isError`, a stable code, `(ref N)`) so code can branch on them.
+- Names and input schemas are stable; renames go through an alias period, as relayed tools do.
+- The first sentence of each description says what the tool returns and when to use it: tool search (deferred loading) ranks on it in large catalogs.

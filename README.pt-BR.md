@@ -1,8 +1,10 @@
 # Skills
 
-Skills gratuitas e open-source para **desenvolvimento de componentes Vue.js/WeWeb** e **workflow git com Conventional Commits**.
+Skills gratuitas e open source para assistentes de IA que programam, escritas em Markdown. Funcionam com Claude Code, Codex, Gemini CLI, Antigravity, OpenCode e qualquer outra ferramenta que leia instruções em Markdown.
 
-Funcionam com qualquer assistente de IA que leia Markdown. Sete skills cobrem desenvolvimento de componentes Vue.js/WeWeb, workflow git com Conventional Commits, padroes de escrita de IA, revisao de codigo gerado, revisao do processo do agente e servidores MCP remotos.
+Onze skills cobrem contrato de API, desenho de sistema, servidor MCP remoto, API oficial do WhatsApp, revisão de código, texto e trabalho feitos por IA, mensagens de interface, git e componentes Vue.js/WeWeb.
+
+Versão em inglês: [README.md](README.md).
 
 ---
 
@@ -10,37 +12,65 @@ Funcionam com qualquer assistente de IA que leia Markdown. Sete skills cobrem de
 
 ### Skills
 
+#### APIs, servidores e arquitetura
+
 | Skill | O que faz |
 |-------|-----------|
-| [vue-weweb-dev](skills/vue-weweb-dev/SKILL.md) | Construir e modificar componentes Vue.js e elementos custom do WeWeb. Cobre padroes de arquitetura (feature-folders, service layer, hierarquia de estado), regras da plataforma WeWeb e o dual-script pattern. |
-| [weweb-debug](skills/weweb-debug/SKILL.md) | Diagnosticar e corrigir componentes WeWeb que falham no build ou nao renderizam. Protocolo em quatro fases: dependencias primeiro, depois estrutura do componente, config e validacao de build. Inclui tabela de erros comuns. |
-| [conventional-commits](skills/conventional-commits/SKILL.md) | Workflow git estruturado seguindo o padrao Conventional Commits. Tipos de commit, criacao de PRs via `gh` CLI, resolucao de conflitos, cherry-pick, bisect, worktrees, arqueologia de repositorio e limpeza de branches. |
-| [ai-writing-patterns](skills/ai-writing-patterns/SKILL.md) | Detectar e remover 47 padrões de escrita de IA em prosa em inglês e pt-BR, e corrigir a escrita (acentuação, crase, concordância, regência, vírgula, hífen, homófonos; erros comuns do inglês). O modo detect cita o padrão, a linha e o trecho, sem inferir autoria; o modo correct lista cada correção com linha, regra, nível e motivo, sem mexer em código, citação, dado ou nome próprio. |
-| [ai-code-vices](skills/ai-code-vices/SKILL.md) | Revisar codigo gerado contra 13 vicios, cada um com sintoma, correcao e um detector portatil que roda em qualquer repositorio git. |
-| [ai-agent-vices](skills/ai-agent-vices/SKILL.md) | Revisar o processo que um agente de IA segue contra 18 vicios que deixam um resultado errado passar como pronto, do gate verde sobre conjunto vazio a espiral de correcao. |
-| [mcp-remote-server](skills/mcp-remote-server/SKILL.md) | Construir um servidor MCP remoto ao qual varios usuarios de um app existente se conectam, com permissao de leitura e escrita por usuario, tela de gestao de acesso e trilha de uso, em Supabase Edge Functions, proxy fechado ou Cloudflare Workers. Cobre a confirmação obrigatória de ação sensível (prévia e uso único, confirmada numa página com código do autenticador ou no próprio chat), o MCP agregador que republica as ferramentas de outro MCP com a credencial da própria pessoa (catálogo inteiro, subconjunto por perfil ou busca de ferramenta com despachante, sempre pelo mesmo pipeline de autorização), a expiração de conexão sem uso, o limite de chamadas que freia sem recusar, arquivos privados e a publicação. |
+| [rest-api-standard](skills/rest-api-standard/SKILL.md) | Desenha, revisa, evolui e audita API HTTP: um formato de erro só (RFC 9457), 29 regras numeradas e conferíveis, e a base deduzida da stack (Hono em Cloudflare Workers, Fastify em servidor Node). Quatro modos: `design`, `review`, `evolve` e `audit`. Traz código inicial testado para as duas bases e um auditor de OpenAPI 3.1 (exige Node.js, sem dependências). |
+| [system-design](skills/system-design/SKILL.md) | Desenha um sistema a partir de números: requisitos com unidade e rótulo, estimativa de carga e armazenamento, o menor conjunto de componentes que atende, o que cada decisão piora e quando revisitar, e modos de falha. Quatro modos: `design`, `estimate`, `review` e `evolve`. Traz uma calculadora de estimativa, um verificador que aponta o que falta no documento (exigem Node.js), um modelo e um exemplo. O texto é em inglês, e a skill responde no idioma de quem pergunta. |
+| [mcp-remote-server](skills/mcp-remote-server/SKILL.md) | Constrói um servidor MCP remoto ao qual vários usuários de um app existente se conectam, com permissão de leitura e escrita por usuário, tela de gestão de acesso e trilha de uso, em Supabase Edge Functions, proxy fechado ou Cloudflare Workers. Cobre a confirmação obrigatória de ação sensível (prévia e uso único, confirmada numa página com código do autenticador ou no próprio chat), o MCP agregador que republica as ferramentas de outro MCP com a credencial da própria pessoa (catálogo inteiro, subconjunto por perfil ou busca de ferramenta com despachante, sempre pelo mesmo pipeline de autorização), a expiração de conexão sem uso, o limite de chamadas que freia sem recusar, arquivos privados, a publicação e o filtro de robôs da CDN na frente do servidor (como liberar o ChatGPT sem desligar o Bot Fight Mode da Cloudflare). |
+| [whatsapp-cloud-api-setup](skills/whatsapp-cloud-api-setup/SKILL.md) | Configura a API oficial do WhatsApp (Cloud API) na Meta na ordem que funciona: portfólio verificado, app, webhook, usuário do sistema, conta do WhatsApp, pagamento e número descartável. Cobre limites de números e de envio, o passo escondido que liga o número ao app e como conduzir as telas com um agente de navegador. |
 
-### Bibliotecas de Referencia
+#### Revisão do que a IA produz
+
+| Skill | O que faz |
+|-------|-----------|
+| [ai-code-vices](skills/ai-code-vices/SKILL.md) | Revisa código gerado contra 13 vícios, cada um com sintoma, correção e um detector portátil que roda em qualquer repositório git. |
+| [ai-agent-vices](skills/ai-agent-vices/SKILL.md) | Revisa o processo que um agente de IA segue contra 18 vícios que deixam um resultado errado passar como pronto, do gate verde sobre conjunto vazio à espiral de correção. |
+| [ai-writing-patterns](skills/ai-writing-patterns/SKILL.md) | Detecta e remove 47 padrões de escrita de IA em prosa em inglês e pt-BR, e corrige a escrita (acentuação, crase, concordância, regência, vírgula, hífen, homófonos; erros comuns do inglês). O modo detect cita o padrão, a linha e o trecho, sem inferir autoria; o modo correct lista cada correção com linha, regra, nível e motivo, sem mexer em código, citação, dado ou nome próprio. |
+
+#### Texto de interface
+
+| Skill | O que faz |
+|-------|-----------|
+| [guidance-messages](skills/guidance-messages/SKILL.md) | Escreve e revisa a mensagem que ajuda quem travou numa tela: nomeia o que falta com o verbo do controle, uma mensagem por estado, um tamanho para cada lugar (aviso do topo, campo, rodapé, painel estreito) e a saída. Exemplos em inglês e em pt-BR. |
+
+#### Git
+
+| Skill | O que faz |
+|-------|-----------|
+| [conventional-commits](skills/conventional-commits/SKILL.md) | Workflow git estruturado seguindo o padrão Conventional Commits. Tipos de commit, criação de PRs via `gh` CLI, resolução de conflitos, cherry-pick, bisect, worktrees, arqueologia de repositório e limpeza de branches. |
+
+#### Vue.js e WeWeb
+
+| Skill | O que faz |
+|-------|-----------|
+| [vue-weweb-dev](skills/vue-weweb-dev/SKILL.md) | Constrói e modifica componentes Vue.js e elementos custom do WeWeb. Cobre padrões de arquitetura (feature-folders, service layer, hierarquia de estado), regras da plataforma WeWeb e o dual-script pattern. |
+| [weweb-debug](skills/weweb-debug/SKILL.md) | Diagnostica e corrige componentes WeWeb que falham no build ou não renderizam. Protocolo em quatro fases: dependências primeiro, depois estrutura do componente, config e validação de build. Inclui tabela de erros comuns. |
+
+### Bibliotecas de Referência
 
 | Biblioteca | O que cobre |
 |------------|-------------|
-| [vue-weweb-patterns.md](libraries/vue-weweb-patterns.md) | Padroes Vue 3 Composition API (composables, services, Pinia stores, estrutura de componentes) e referencia completa de componentes custom WeWeb (arquitetura da plataforma, ww-config.js, trigger events, dropzones, CSS variables, build/deploy). |
-| [weweb-local-dev.md](libraries/weweb-local-dev.md) | Guia rapido para desenvolver componentes WeWeb localmente com Vite, sem fazer upload no editor WeWeb nas iteracoes iniciais. |
+| [vue-weweb-patterns.md](libraries/vue-weweb-patterns.md) | Padrões Vue 3 Composition API (composables, services, Pinia stores, estrutura de componentes) e referência completa de componentes custom WeWeb (arquitetura da plataforma, ww-config.js, trigger events, dropzones, CSS variables, build/deploy). |
+| [weweb-local-dev.md](libraries/weweb-local-dev.md) | Guia rápido para desenvolver componentes WeWeb localmente com Vite, sem fazer upload no editor WeWeb nas iterações iniciais. |
 
 ---
 
-## Instalacao
+## Instalação
 
-Os blocos abaixo rodam da raiz do repositorio clonado. Cada um le o destino de uma variavel que voce define antes: `T` para um diretorio de projeto, `OUT` para um arquivo de instrucoes unico.
+Os blocos abaixo rodam da raiz do repositório clonado. Cada um lê o destino de uma variável que você define antes: `T` para um diretório de projeto, `OUT` para um arquivo de instruções único.
 
-Toda ferramenta com diretorio de skills recebe a pasta inteira da skill, com as bibliotecas ao lado de `skills/`. Uma skill que aponta para `../../libraries/<arquivo>.md` resolve para `<ide>/libraries/<arquivo>.md`.
+Toda ferramenta com diretório de skills recebe a pasta inteira da skill, com as bibliotecas ao lado de `skills/`. Uma skill que aponta para `../../libraries/<arquivo>.md` resolve para `<ide>/libraries/<arquivo>.md`.
 
-| IDE | Diretorio de skills | Diretorio de bibliotecas | Fonte do caminho |
+| IDE | Diretório de skills | Diretório de bibliotecas | Fonte do caminho |
 |-----|---------------------|--------------------------|------------------|
 | Claude Code | `.claude/skills/<slug>/` | `.claude/libraries/` | docs.claude.com (skills) |
-| Codex, Antigravity, Gemini CLI | `.agents/skills/<slug>/` | `.agents/libraries/` | IDE adapter reference |
-| OpenCode | `.opencode/skills/<slug>/` | `.opencode/libraries/` | IDE adapter reference |
-| Outras ferramentas | corpo anexado a um arquivo de instrucoes | anexadas ao mesmo arquivo | nao ha caminho documentado |
+| Codex, Antigravity, Gemini CLI | `.agents/skills/<slug>/` | `.agents/libraries/` | referência do adaptador da IDE |
+| OpenCode | `.opencode/skills/<slug>/` | `.opencode/libraries/` | referência do adaptador da IDE |
+| Outras ferramentas | corpo anexado a um arquivo de instruções | anexadas ao mesmo arquivo | não há caminho documentado |
+
+Para instalar uma skill só, copie apenas a pasta dela: troque `skills/*` por `skills/<slug>` no bloco da sua ferramenta. As duas skills de Vue.js/WeWeb também precisam das bibliotecas; as outras, não.
 
 ### Claude Code
 
@@ -52,7 +82,7 @@ cp -r skills/* "$T/.claude/skills/"
 cp libraries/*.md "$T/.claude/libraries/"
 ```
 
-As skills ficam disponiveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices` e `/mcp-remote-server`.
+As skills ficam disponíveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server`, `/whatsapp-cloud-api-setup`, `/system-design`, `/rest-api-standard` e `/guidance-messages`.
 
 ### Codex, Antigravity e Gemini CLI
 
@@ -76,7 +106,7 @@ cp libraries/*.md "$T/.opencode/libraries/"
 
 ### Outras ferramentas
 
-Para uma ferramenta sem diretorio de skills, anexe o corpo das skills a um arquivo de instrucoes unico. O bloco remove o frontmatter e substitui o placeholder `$ARGUMENTS`.
+Para uma ferramenta sem diretório de skills, anexe o corpo das skills a um arquivo de instruções único. O bloco remove o frontmatter e substitui o placeholder `$ARGUMENTS`.
 
 <!-- install:other -->
 ```bash
@@ -92,17 +122,17 @@ cat libraries/*.md >> "$OUT"
 
 ## Como as skills funcionam
 
-Cada skill e um arquivo Markdown com frontmatter YAML. As chaves sao `name`, `description`, `argument-hint`, `use-when` e `do-not-use-for`. Apenas `name` e `description` sao lidas por todas as ferramentas; as demais orientam a ativacao nas ferramentas que as entendem. Ferramentas que nao leem o frontmatter tratam o corpo do Markdown como instrucoes.
+Cada skill é um arquivo Markdown com frontmatter YAML. As chaves são `name`, `description`, `argument-hint`, `use-when` e `do-not-use-for`. Apenas `name` e `description` são lidas por todas as ferramentas; as demais orientam a ativação nas ferramentas que as entendem. Ferramentas que não leem o frontmatter tratam o corpo do Markdown como instruções.
 
-O placeholder `$ARGUMENTS` em cada skill e substituido pelo que voce digitar apos o nome da skill. Em ferramentas que nao suportam isso, basta colar a descricao da tarefa onde `$ARGUMENTS` aparece.
+O placeholder `$ARGUMENTS` em cada skill é substituído pelo que você digitar após o nome da skill. Em ferramentas que não suportam isso, basta colar a descrição da tarefa onde `$ARGUMENTS` aparece.
 
-As bibliotecas sao documentos de referencia que as skills apontam. Coloque-as junto com as skills para que os caminhos relativos funcionem.
+As bibliotecas são documentos de referência para os quais as skills apontam. Coloque-as junto com as skills para que os caminhos relativos funcionem.
 
 ---
 
-## Creditos
+## Créditos
 
-A taxonomia de padroes do `ai-writing-patterns` foi inspirada em [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Nenhum texto daquela pagina foi reproduzido; o catalogo e uma reescrita original sob a licenca MIT.
+A taxonomia de padrões do `ai-writing-patterns` foi inspirada em [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Nenhum texto daquela página foi reproduzido; o catálogo é uma reescrita original sob a licença MIT.
 
 A versão 1.1.0 do `ai-writing-patterns` tomou ideias de cinco skills MIT, reescritas com palavras próprias:
 
@@ -114,12 +144,36 @@ A versão 1.1.0 do `ai-writing-patterns` tomou ideias de cinco skills MIT, reesc
 
 O modo de correção e os sinais em pt-BR são próprios desta skill.
 
-O `mcp-remote-server` resume a [especificacao MCP](https://modelcontextprotocol.io/specification) e a documentacao da Cloudflare e do Supabase por link. Nenhum texto dessas fontes foi reproduzido.
+O `mcp-remote-server` resume a [especificação MCP](https://modelcontextprotocol.io/specification) e a documentação da Cloudflare e do Supabase por link. Nenhum texto dessas fontes foi reproduzido.
 
 A versão 1.2.0 do `mcp-remote-server` (modos de exposição do agregador, busca de ferramenta, despachante, perfis, camadas de cache, disjuntor por origem e registro de nomes) tomou ideias do [decocms/studio](https://github.com/decocms/studio) (MCPs virtuais, busca e chamada de ferramentas, isolamento por origem) e do [mcp-use/mcp-use](https://github.com/mcp-use/mcp-use) (proxy que federa ferramentas, transporte separado da política). Nenhum código nem texto deles foi copiado, e nenhum dos dois é dependência.
 
+O `system-design` tomou ideias dos repositórios abaixo, reescritas com palavras próprias. Nenhum texto nem código deles foi copiado, e nenhum é dependência:
+
+- [proyecto26/system-design-skills](https://github.com/proyecto26/system-design-skills): o ciclo de requisitos, estimativa, desenho, trocas e falhas, e o que cada bloco piora.
+- [yarlson/yarstack](https://github.com/yarlson/yarstack): o menor desenho que atende, e um gatilho para o que ficou de fora.
+- [noobygains/godmode](https://github.com/noobygains/godmode): classificar cada necessidade e inventariar antes de acrescentar.
+- [wondelai/skills](https://github.com/wondelai/skills): seguir uma unidade de trabalho, carga e limite na mesma unidade, e o resultado desconhecido de uma escrita externa.
+- [HalxDocs/my-engineering-skills](https://github.com/HalxDocs/my-engineering-skills): a tabela de falhas com detecção, impacto, mitigação e recuperação.
+- [HoangNguyen0403/agent-skills-standard](https://github.com/HoangNguyen0403/agent-skills-standard): rotular cada número e estimar só o que muda uma decisão.
+- [peterhdd/agent-skills](https://github.com/peterhdd/agent-skills): medir um sistema existente antes de propor.
+- [ml-systemdesign/mlsystemdesign](https://github.com/ml-systemdesign/mlsystemdesign): comparar o documento com o código nos dois sentidos.
+- [clickhouse/agent-skills](https://github.com/clickhouse/agent-skills): rotular a origem de uma recomendação.
+- [securityskills/skills](https://github.com/securityskills/skills): ameaças por fronteira de confiança.
+- [jwynia/agent-skills](https://github.com/jwynia/agent-skills): primeiro um caminho fino de ponta a ponta.
+- [anthropics/skills](https://github.com/anthropics/skills): a prova de leitura por um agente sem contexto.
+
+O `rest-api-standard` segue as RFCs 9457, 9110, 6585, 9745 e 8594, o OpenAPI 3.1 e o rascunho do IETF para `Idempotency-Key`. Também tomou ideias das fontes abaixo, reescritas com palavras próprias. Nenhum texto nem código delas foi copiado, e nenhuma é dependência:
+
+- [psenger/Best-Practices-For-Rest-API](https://github.com/psenger/Best-Practices-For-Rest-API), de Philip A Senger, sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): a API mostra o que o negócio faz, enum que pode ganhar valores, e medir uma skill com e sem ela.
+- [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT): o que uma repetição segura precisa gravar e responder.
+- [samber/developer-platform-skills](https://github.com/samber/developer-platform-skills) (MIT): achado que bloqueia cita a regra, e a lista escrita do que quebra um contrato.
+- [SBB API Principles](https://schweizerischebundesbahnen.github.io/api-principles/): `412` e `428` em edição simultânea, `207` em lote, chave natural única e o sufixo `At` em data.
+- [Google AIP-193](https://google.aip.dev/193) e [orientação da Microsoft para API em microsserviços](https://learn.microsoft.com/en-us/azure/architecture/microservices/design/api-design): código de erro estável, e API que modela o domínio em vez do banco.
+- [CRUD APIs are Poor Design](https://codeopinion.com/crud-apis-are-poor-design/), de Derek Comartin: quando CRUD basta e quando um processo pede ação própria.
+
 ---
 
-## Licenca
+## Licença
 
-MIT — use como quiser.
+MIT. Use como quiser.
