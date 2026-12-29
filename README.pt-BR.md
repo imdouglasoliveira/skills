@@ -2,7 +2,7 @@
 
 Skills gratuitas e open-source para **desenvolvimento de componentes Vue.js/WeWeb** e **workflow git com Conventional Commits**.
 
-Funcionam com qualquer assistente de IA que leia Markdown. Nove skills cobrem desenvolvimento de componentes Vue.js/WeWeb, workflow git com Conventional Commits, padroes de escrita de IA, revisao de codigo gerado, revisao do processo do agente, servidores MCP remotos, configuração da API oficial do WhatsApp e desenho de sistema.
+Funcionam com qualquer assistente de IA que leia Markdown. Dez skills cobrem desenvolvimento de componentes Vue.js/WeWeb, workflow git com Conventional Commits, padroes de escrita de IA, revisao de codigo gerado, revisao do processo do agente, servidores MCP remotos, configuração da API oficial do WhatsApp, desenho de sistema e contrato de API REST.
 
 ---
 
@@ -21,6 +21,7 @@ Funcionam com qualquer assistente de IA que leia Markdown. Nove skills cobrem de
 | [mcp-remote-server](skills/mcp-remote-server/SKILL.md) | Construir um servidor MCP remoto ao qual varios usuarios de um app existente se conectam, com permissao de leitura e escrita por usuario, tela de gestao de acesso e trilha de uso, em Supabase Edge Functions, proxy fechado ou Cloudflare Workers. Cobre a confirmação obrigatória de ação sensível (prévia e uso único, confirmada numa página com código do autenticador ou no próprio chat), o MCP agregador que republica as ferramentas de outro MCP com a credencial da própria pessoa (catálogo inteiro, subconjunto por perfil ou busca de ferramenta com despachante, sempre pelo mesmo pipeline de autorização), a expiração de conexão sem uso, o limite de chamadas que freia sem recusar, arquivos privados, a publicação e o filtro de robôs da CDN na frente do servidor (como liberar o ChatGPT sem desligar o Bot Fight Mode da Cloudflare). |
 | [whatsapp-cloud-api-setup](skills/whatsapp-cloud-api-setup/SKILL.md) | Configurar a API oficial do WhatsApp (Cloud API) na Meta na ordem que funciona: portfolio verificado, app, webhook, usuario do sistema, conta do WhatsApp, pagamento e numero descartavel. Cobre limites de numeros e de envio, o passo escondido que liga o numero ao app e como conduzir as telas com um agente de navegador. |
 | [system-design](skills/system-design/SKILL.md) | Desenha um sistema a partir de números: requisitos com unidade e rótulo, estimativa de carga e armazenamento, o menor conjunto de componentes que atende, o que cada decisão piora e quando revisitar, e modos de falha. Quatro modos: `design`, `estimate`, `review` e `evolve`. Traz uma calculadora de estimativa, um verificador que aponta o que falta no documento (exigem Node.js), um modelo e um exemplo. O texto é em inglês, e a skill responde no idioma de quem pergunta. |
+| [rest-api-standard](skills/rest-api-standard/SKILL.md) | Desenha, revisa, evolui e audita API HTTP: um formato de erro só (RFC 9457), 29 regras numeradas e conferíveis, e a base deduzida da stack (Hono em Cloudflare Workers, Fastify em servidor Node). Quatro modos: `design`, `review`, `evolve` e `audit`. Traz código inicial testado para as duas bases e um auditor de OpenAPI 3.1 (exige Node.js, sem dependências). |
 
 ### Bibliotecas de Referencia
 
@@ -54,7 +55,7 @@ cp -r skills/* "$T/.claude/skills/"
 cp libraries/*.md "$T/.claude/libraries/"
 ```
 
-As skills ficam disponiveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server`, `/whatsapp-cloud-api-setup` e `/system-design`.
+As skills ficam disponiveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server`, `/whatsapp-cloud-api-setup`, `/system-design` e `/rest-api-standard`.
 
 ### Codex, Antigravity e Gemini CLI
 
@@ -134,6 +135,15 @@ O `system-design` tomou ideias dos repositórios abaixo, reescritas com palavras
 - [securityskills/skills](https://github.com/securityskills/skills): ameaças por fronteira de confiança.
 - [jwynia/agent-skills](https://github.com/jwynia/agent-skills): primeiro um caminho fino de ponta a ponta.
 - [anthropics/skills](https://github.com/anthropics/skills): a prova de leitura por um agente sem contexto.
+
+O `rest-api-standard` segue as RFCs 9457, 9110, 6585, 9745 e 8594, o OpenAPI 3.1 e o rascunho do IETF para `Idempotency-Key`. Também tomou ideias das fontes abaixo, reescritas com palavras próprias. Nenhum texto nem código delas foi copiado, e nenhuma é dependência:
+
+- [psenger/Best-Practices-For-Rest-API](https://github.com/psenger/Best-Practices-For-Rest-API), de Philip A Senger, sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): a API mostra o que o negócio faz, enum que pode ganhar valores, e medir uma skill com e sem ela.
+- [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT): o que uma repetição segura precisa gravar e responder.
+- [samber/developer-platform-skills](https://github.com/samber/developer-platform-skills) (MIT): achado que bloqueia cita a regra, e a lista escrita do que quebra um contrato.
+- [SBB API Principles](https://schweizerischebundesbahnen.github.io/api-principles/): `412` e `428` em edição simultânea, `207` em lote, chave natural única e o sufixo `At` em data.
+- [Google AIP-193](https://google.aip.dev/193) e [orientação da Microsoft para API em microsserviços](https://learn.microsoft.com/en-us/azure/architecture/microservices/design/api-design): código de erro estável, e API que modela o domínio em vez do banco.
+- [CRUD APIs are Poor Design](https://codeopinion.com/crud-apis-are-poor-design/), de Derek Comartin: quando CRUD basta e quando um processo pede ação própria.
 
 ---
 

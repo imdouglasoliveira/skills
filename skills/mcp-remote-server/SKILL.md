@@ -17,7 +17,7 @@ do-not-use-for:
   - auditing the MCP configuration of a client
   - a Cloudflare Worker that is not an MCP server
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   license: MIT
 ---
 
@@ -121,6 +121,8 @@ tool, and keep `full`. Profiles, a circuit breaker and several origins
 7. **Usage log and retention** - enable the log insert after every `tools/call` outcome (pending and executed calls share `confirmation_id`); schedule purge, including pending rows.
 8. **Tests** - unit tests with injected I/O, SQL smoke, content guards (classification parity, gate-before-handler, catalog snapshot), burst test (local only).
 9. **Clients** - configure each client to the three-level proof standard; after publishing, refresh each client's tool list.
+
+Not every HTTP route becomes an MCP tool: each tool needs a clear purpose, so do not mirror an API route by route or table by table (CRUD).
 
 Release through the pipeline in `references/deploy.md`: migrations before code, then smoke.
 When a CDN sits in front of the host, connect each hosted AI client once before announcing it: a bot filter can refuse their server-side calls while your own probes pass (`references/edge-bot-protection.md`).
