@@ -2,7 +2,7 @@
 
 Skills gratuitas e open-source para **desenvolvimento de componentes Vue.js/WeWeb** e **workflow git com Conventional Commits**.
 
-Funcionam com qualquer assistente de IA que leia Markdown. Sete skills cobrem desenvolvimento de componentes Vue.js/WeWeb, workflow git com Conventional Commits, padroes de escrita de IA, revisao de codigo gerado, revisao do processo do agente e servidores MCP remotos.
+Funcionam com qualquer assistente de IA que leia Markdown. Nove skills cobrem desenvolvimento de componentes Vue.js/WeWeb, workflow git com Conventional Commits, padroes de escrita de IA, revisao de codigo gerado, revisao do processo do agente, servidores MCP remotos, configuração da API oficial do WhatsApp e desenho de sistema.
 
 ---
 
@@ -20,6 +20,7 @@ Funcionam com qualquer assistente de IA que leia Markdown. Sete skills cobrem de
 | [ai-agent-vices](skills/ai-agent-vices/SKILL.md) | Revisar o processo que um agente de IA segue contra 18 vicios que deixam um resultado errado passar como pronto, do gate verde sobre conjunto vazio a espiral de correcao. |
 | [mcp-remote-server](skills/mcp-remote-server/SKILL.md) | Construir um servidor MCP remoto ao qual varios usuarios de um app existente se conectam, com permissao de leitura e escrita por usuario, tela de gestao de acesso e trilha de uso, em Supabase Edge Functions, proxy fechado ou Cloudflare Workers. Cobre a confirmação obrigatória de ação sensível (prévia e uso único, confirmada numa página com código do autenticador ou no próprio chat), o MCP agregador que republica as ferramentas de outro MCP com a credencial da própria pessoa (catálogo inteiro, subconjunto por perfil ou busca de ferramenta com despachante, sempre pelo mesmo pipeline de autorização), a expiração de conexão sem uso, o limite de chamadas que freia sem recusar, arquivos privados, a publicação e o filtro de robôs da CDN na frente do servidor (como liberar o ChatGPT sem desligar o Bot Fight Mode da Cloudflare). |
 | [whatsapp-cloud-api-setup](skills/whatsapp-cloud-api-setup/SKILL.md) | Configurar a API oficial do WhatsApp (Cloud API) na Meta na ordem que funciona: portfolio verificado, app, webhook, usuario do sistema, conta do WhatsApp, pagamento e numero descartavel. Cobre limites de numeros e de envio, o passo escondido que liga o numero ao app e como conduzir as telas com um agente de navegador. |
+| [system-design](skills/system-design/SKILL.md) | Desenha um sistema a partir de números: requisitos com unidade e rótulo, estimativa de carga e armazenamento, o menor conjunto de componentes que atende, o que cada decisão piora e quando revisitar, e modos de falha. Quatro modos: `design`, `estimate`, `review` e `evolve`. Traz uma calculadora de estimativa, um verificador que aponta o que falta no documento (exigem Node.js), um modelo e um exemplo. O texto é em inglês, e a skill responde no idioma de quem pergunta. |
 
 ### Bibliotecas de Referencia
 
@@ -53,7 +54,7 @@ cp -r skills/* "$T/.claude/skills/"
 cp libraries/*.md "$T/.claude/libraries/"
 ```
 
-As skills ficam disponiveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server` e `/whatsapp-cloud-api-setup`.
+As skills ficam disponiveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server`, `/whatsapp-cloud-api-setup` e `/system-design`.
 
 ### Codex, Antigravity e Gemini CLI
 
@@ -118,6 +119,21 @@ O modo de correção e os sinais em pt-BR são próprios desta skill.
 O `mcp-remote-server` resume a [especificacao MCP](https://modelcontextprotocol.io/specification) e a documentacao da Cloudflare e do Supabase por link. Nenhum texto dessas fontes foi reproduzido.
 
 A versão 1.2.0 do `mcp-remote-server` (modos de exposição do agregador, busca de ferramenta, despachante, perfis, camadas de cache, disjuntor por origem e registro de nomes) tomou ideias do [decocms/studio](https://github.com/decocms/studio) (MCPs virtuais, busca e chamada de ferramentas, isolamento por origem) e do [mcp-use/mcp-use](https://github.com/mcp-use/mcp-use) (proxy que federa ferramentas, transporte separado da política). Nenhum código nem texto deles foi copiado, e nenhum dos dois é dependência.
+
+O `system-design` tomou ideias dos repositórios abaixo, reescritas com palavras próprias. Nenhum texto nem código deles foi copiado, e nenhum é dependência:
+
+- [proyecto26/system-design-skills](https://github.com/proyecto26/system-design-skills): o ciclo de requisitos, estimativa, desenho, trocas e falhas, e o que cada bloco piora.
+- [yarlson/yarstack](https://github.com/yarlson/yarstack): o menor desenho que atende, e um gatilho para o que ficou de fora.
+- [noobygains/godmode](https://github.com/noobygains/godmode): classificar cada necessidade e inventariar antes de acrescentar.
+- [wondelai/skills](https://github.com/wondelai/skills): seguir uma unidade de trabalho, carga e limite na mesma unidade, e o resultado desconhecido de uma escrita externa.
+- [HalxDocs/my-engineering-skills](https://github.com/HalxDocs/my-engineering-skills): a tabela de falhas com detecção, impacto, mitigação e recuperação.
+- [HoangNguyen0403/agent-skills-standard](https://github.com/HoangNguyen0403/agent-skills-standard): rotular cada número e estimar só o que muda uma decisão.
+- [peterhdd/agent-skills](https://github.com/peterhdd/agent-skills): medir um sistema existente antes de propor.
+- [ml-systemdesign/mlsystemdesign](https://github.com/ml-systemdesign/mlsystemdesign): comparar o documento com o código nos dois sentidos.
+- [clickhouse/agent-skills](https://github.com/clickhouse/agent-skills): rotular a origem de uma recomendação.
+- [securityskills/skills](https://github.com/securityskills/skills): ameaças por fronteira de confiança.
+- [jwynia/agent-skills](https://github.com/jwynia/agent-skills): primeiro um caminho fino de ponta a ponta.
+- [anthropics/skills](https://github.com/anthropics/skills): a prova de leitura por um agente sem contexto.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Free, open-source AI coding skills for **Vue.js/WeWeb component development** and **git workflow with Conventional Commits**.
 
-These skills work with any AI coding assistant that reads Markdown instructions. Eight skills cover Vue.js/WeWeb component development, git workflow with Conventional Commits, AI writing patterns, generated code review, agent process review, remote MCP servers and the official WhatsApp API setup.
+These skills work with any AI coding assistant that reads Markdown instructions. Nine skills cover Vue.js/WeWeb component development, git workflow with Conventional Commits, AI writing patterns, generated code review, agent process review, remote MCP servers, the official WhatsApp API setup and system design.
 
 ---
 
@@ -20,6 +20,7 @@ These skills work with any AI coding assistant that reads Markdown instructions.
 | [ai-agent-vices](skills/ai-agent-vices/SKILL.md) | Review the process an AI agent follows for 18 vices that let a wrong result pass as done, from a green check over an empty set to a fix spiral. |
 | [mcp-remote-server](skills/mcp-remote-server/SKILL.md) | Build a remote MCP server that several users of an existing app connect to, with per-user read/write permissions, an access admin screen and a usage log, on Supabase Edge Functions, a closed proxy or Cloudflare Workers. Covers mandatory human confirmation of sensitive tools (preview and single use, confirmed on a page with an authenticator code or in the chat), an aggregator MCP that republishes another MCP's tools with the person's own credential (full catalog, per-profile subset, or tool search plus dispatcher, all through one authorization pipeline), idle connection expiry, rate limits that brake instead of refusing, private files, deployment and the CDN bot filter in front of the host (letting ChatGPT through without turning Cloudflare Bot Fight Mode off). |
 | [whatsapp-cloud-api-setup](skills/whatsapp-cloud-api-setup/SKILL.md) | Set up the official WhatsApp Business Platform (Cloud API) on Meta in the order that works: verified portfolio, app, webhook, system user, WhatsApp account, payment and a disposable phone number. Covers number limits and send levels, the hidden step that ties a number to the app, and how to drive the screens with a browser agent. |
+| [system-design](skills/system-design/SKILL.md) | Design a system from its numbers: requirements with a unit and a label, load and storage estimates, the smallest set of components that meets them, what each decision makes worse and when to revisit it, and failure modes. Four modes: `design`, `estimate`, `review` and `evolve`. Ships an estimate calculator, a checker that points out what is missing from the document (both need Node.js), a template and a worked example. |
 
 ### Reference Libraries
 
@@ -53,7 +54,7 @@ cp -r skills/* "$T/.claude/skills/"
 cp libraries/*.md "$T/.claude/libraries/"
 ```
 
-The skills become available as `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server` and `/whatsapp-cloud-api-setup`.
+The skills become available as `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server`, `/whatsapp-cloud-api-setup` and `/system-design`.
 
 ### Codex, Antigravity and Gemini CLI
 
@@ -118,6 +119,21 @@ The correction mode and the pt-BR signals are original to this skill.
 `mcp-remote-server` summarizes the [MCP specification](https://modelcontextprotocol.io/specification) and the Cloudflare and Supabase documentation by link. No text from those sources was reproduced.
 
 Version 1.2.0 of `mcp-remote-server` (aggregator exposure modes, tool search, dispatcher, profiles, cache layers, per-origin circuit breaker and naming registry) took ideas from [decocms/studio](https://github.com/decocms/studio) (virtual MCPs, tool search and call, per-origin isolation) and [mcp-use/mcp-use](https://github.com/mcp-use/mcp-use) (a proxy that federates tools, transport kept apart from policy). No code or text from them was copied, and neither is a dependency.
+
+`system-design` took ideas from the repositories below, restated in our own words. No text or code from them was copied, and none is a dependency:
+
+- [proyecto26/system-design-skills](https://github.com/proyecto26/system-design-skills): the requirements, estimate, design, trade-offs and failures loop, and what each block makes worse.
+- [yarlson/yarstack](https://github.com/yarlson/yarstack): the smallest design that meets the need, and a trigger for whatever was left out.
+- [noobygains/godmode](https://github.com/noobygains/godmode): classing each need, and taking inventory before adding.
+- [wondelai/skills](https://github.com/wondelai/skills): following one unit of work, load and limit in the same unit, and the unknown outcome of an external write.
+- [HalxDocs/my-engineering-skills](https://github.com/HalxDocs/my-engineering-skills): the failure table with detection, impact, mitigation and recovery.
+- [HoangNguyen0403/agent-skills-standard](https://github.com/HoangNguyen0403/agent-skills-standard): labeling each number, and estimating only what changes a decision.
+- [peterhdd/agent-skills](https://github.com/peterhdd/agent-skills): measuring an existing system before proposing.
+- [ml-systemdesign/mlsystemdesign](https://github.com/ml-systemdesign/mlsystemdesign): comparing the document with the code in both directions.
+- [clickhouse/agent-skills](https://github.com/clickhouse/agent-skills): labeling the source of a recommendation.
+- [securityskills/skills](https://github.com/securityskills/skills): threats per trust boundary.
+- [jwynia/agent-skills](https://github.com/jwynia/agent-skills): one thin path from end to end first.
+- [anthropics/skills](https://github.com/anthropics/skills): the reading proof by an agent with no context.
 
 ---
 
