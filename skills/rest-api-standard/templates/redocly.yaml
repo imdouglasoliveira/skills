@@ -1,0 +1,12 @@
+# Lint for the OpenAPI contract. Copy it to the root of the API project.
+# Usage (a tool of the project, not of the skill): npx @redocly/cli lint openapi.json
+# Complements audit-openapi.mjs: this one checks the shape of the document, the auditor checks the standard's rules.
+extends:
+  - recommended
+
+rules:
+  operation-operationId-unique: error
+  operation-description: error
+  operation-4xx-response: error
+  security-defined: error
+  no-ambiguous-paths: error
