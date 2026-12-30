@@ -62,7 +62,9 @@ gets its own record, and this table keeps one row with the link.
 
 One row per external dependency: how you notice, what breaks, how you soften it, how you recover. The `Dependency` name
 matches the component name in section 4 (case and surrounding spaces are ignored). For an external write, design the path
-where the answer is "unknown": done, refused or unknown.
+where the answer is "unknown": done, refused or unknown. An internal piece that holds data, state or a backlog gets a
+row too, even if its recovery is "restart it"; the checker warns when an internal component has none.
+Keep all rows in this one table: the checker reads only the first table with these headers.
 
 | Dependency | Detection | Impact | Mitigation | Recovery |
 |---|---|---|---|---|
@@ -79,6 +81,7 @@ where the answer is "unknown": done, refused or unknown.
 - How it goes to production: <steps>
 - What is measured to know the estimated numbers hold: <metrics>
 - How to go back: <steps>
+- Recovery: <how much data may be lost, how long it takes to come back, date of the last rehearsed restore>
 
 ## 9. Left out
 

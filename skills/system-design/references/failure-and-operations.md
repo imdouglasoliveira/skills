@@ -35,6 +35,9 @@ never retry a write that is not safe to repeat.
 - Degrade on purpose: decide which features go dark first when a dependency is gone.
 - Test the failure path at least once: a failover nobody has rehearsed is a hope.
 
+How a cache, a queue, a call or a contended record fails, and how data comes back (RPO and RTO), is in
+[failure patterns](failure-patterns.md).
+
 ## Trust boundaries
 
 A short threat view: for each place where data or control crosses from one trust level to another, ask what can go
