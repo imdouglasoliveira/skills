@@ -59,7 +59,7 @@ Every recommendation says where it comes from, so the reader knows how hard to l
 |---|---|
 | Small change, no new data | what is needed, which number matters, what gets worse; answer in up to 10 lines |
 | New feature on existing data | the above, plus the new write or read volume and whether the old paths slow down |
-| New service, hard-to-change data, relevant load | users, unit of work, volume per day, ratio of reads to writes, size per record, retention, latency target, availability target, what must never be lost, which dependencies are external |
+| New service, hard-to-change data, relevant load | users, unit of work, volume per day, ratio of reads to writes, size per record, retention, latency target, availability target, what must never be lost, how much data may be lost (RPO) and how long recovery may take (RTO), which dependencies are external |
 
 Ask only for what is missing to produce a number. When the user does not know a number, take an `assumed` one from
 them and keep the label. Never invent a default for them.

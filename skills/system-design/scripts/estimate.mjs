@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Back-of-envelope volume calculator. Exact rational arithmetic on BigInt;
-// no floating point anywhere. Rounding happens only when a value is displayed.
+// Back-of-envelope calculator: volume by default, availability when the first argument is `availability`.
+// Exact rational arithmetic on BigInt; no floating point anywhere. Rounding happens only when a value is displayed.
 // Reads flags, prints to stdout/stderr. No network, no file writes.
 
 const SCHEMA = "system-design.estimate.v1";
+const AVAILABILITY_SCHEMA = "system-design.availability.v1";
 const SECONDS_PER_DAY = 86400n;
+const MINUTES_PER_DAY = 1440n;
 const LABELS = ["target", "estimated", "measured", "assumed"];
 const UNITS = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
 
@@ -28,6 +30,14 @@ const LABELABLE = [
   "writes-per-day", "read-write-ratio", "bytes-per-record", "years",
   "days-per-year", "replicas", "response-bytes", "alphabet", "peak-factor",
 ];
+
+const AVAILABILITY_FLAGS = {
+  component: "availability --component api=99.5x2 --component store=99.95",
+  target: "availability --component api=99.5 --target 99.9",
+  "period-days": "availability --component api=99.5 --period-days 30",
+  label: "availability --component api=99.5 --label api=measured",
+  lang: "availability --component api=99.5 --lang pt",
+};
 
 class UsageError extends Error {}
 
@@ -59,6 +69,8 @@ const exact = (a) => `${a.n}/${a.d}`;
 
 // Larger numbers make the exact arithmetic take seconds; 10^30 has 31 digits.
 const MAX_DIGITS = 100;
+// Copies multiply the digits of the exact fraction; past this the output is unreadable and the run takes minutes.
+const MAX_FRACTION_DIGITS = 1000;
 
 function parseDecimal(text) {
   const m = /^([0-9]+)(?:\.([0-9]+))?$/.exec(text);
@@ -97,14 +109,14 @@ function size(bytes, lang, suffix = "") {
 
 // ---- arguments ----
 
-function parseArgs(argv) {
-  const seen = new Map();
-  const labels = new Map();
+// Yields [name, value] in the order given; --json comes as ["json", true].
+function* readFlags(argv, flags, example) {
+  const exampleOf = (name) => (Array.isArray(flags[name]) ? flags[name][1] : flags[name]);
   let json = false;
   for (let i = 0; i < argv.length; i += 1) {
     let token = argv[i];
     if (!token.startsWith("--")) {
-      fail(`unexpected argument "${token}"`, FLAGS.years[1]);
+      fail(`unexpected argument "${token}"`, example);
     }
     let value;
     const eq = token.indexOf("=");
@@ -117,18 +129,32 @@ function parseArgs(argv) {
       if (value !== undefined) fail("--json takes no value", "--json");
       if (json) fail("--json given more than once", "--json");
       json = true;
+      yield [name, true];
       continue;
     }
-    if (!Object.hasOwn(FLAGS, name)) {
-      const valid = [...Object.keys(FLAGS), "json"].map((f) => `--${f}`).join(", ");
-      fail(`unknown flag ${token}. Valid flags: ${valid}`, FLAGS.years[1]);
+    if (!Object.hasOwn(flags, name)) {
+      const valid = [...Object.keys(flags), "json"].map((f) => `--${f}`).join(", ");
+      fail(`unknown flag ${token}. Valid flags: ${valid}`, example);
     }
-    const example = FLAGS[name][1];
     if (value === undefined) {
-      if (i + 1 >= argv.length) fail(`${token} needs a value`, example);
+      if (i + 1 >= argv.length) fail(`${token} needs a value`, exampleOf(name));
       i += 1;
       value = argv[i];
     }
+    yield [name, value];
+  }
+}
+
+function parseArgs(argv) {
+  const seen = new Map();
+  const labels = new Map();
+  let json = false;
+  for (const [name, value] of readFlags(argv, FLAGS, FLAGS.years[1])) {
+    if (name === "json") {
+      json = true;
+      continue;
+    }
+    const example = FLAGS[name][1];
     if (name === "label") {
       const m = /^([a-z-]+)=([a-z]+)$/.exec(value);
       if (!m || !LABELABLE.includes(m[1]) || !LABELS.includes(m[2])) {
@@ -138,7 +164,7 @@ function parseArgs(argv) {
       labels.set(m[1], m[2]);
       continue;
     }
-    if (seen.has(name)) fail(`${token} given more than once`, example);
+    if (seen.has(name)) fail(`--${name} given more than once`, example);
     seen.set(name, value);
   }
 
@@ -410,11 +436,212 @@ function renderJson(parsed, calc) {
   }, null, 2)}\n`;
 }
 
+// ---- availability mode ----
+
+function parsePercent(text, what, example) {
+  const digits = text.replace(".", "");
+  if (/^[0-9]+$/.test(digits) && digits.length > MAX_FRACTION_DIGITS) {
+    fail(`${what} must have at most ${MAX_FRACTION_DIGITS} digits, got ${digits.length}`, example);
+  }
+  const parsed = parseDecimal(text);
+  if (!parsed || parsed.value.n === 0n || cmp(parsed.value, rat(100n)) >= 0) {
+    fail(`${what} must be a percentage above 0 and below 100, got "${text}"`, example);
+  }
+  return parsed;
+}
+
+function parseAvailabilityArgs(argv) {
+  const components = new Map();
+  const labels = new Map();
+  const seen = new Map();
+  let json = false;
+  for (const [name, value] of readFlags(argv, AVAILABILITY_FLAGS, AVAILABILITY_FLAGS.component)) {
+    const example = AVAILABILITY_FLAGS[name];
+    if (name === "json") {
+      json = true;
+    } else if (name === "component") {
+      const m = /^([A-Za-z0-9_-]+)=([^x]+)(?:x([0-9]+))?$/.exec(value);
+      if (!m) fail(`--component must be <name>=<percent>[x<copies>], got "${value}"`, example);
+      if (components.has(m[1])) fail(`--component ${m[1]} given more than once`, example);
+      const percent = parsePercent(m[2], `--component ${value.slice(0, 40)}`, example);
+      const copies = BigInt(m[3] ?? 1);
+      if (copies < 1n || copies > 100n) fail(`--component ${value} must have 1 to 100 copies`, example);
+      components.set(m[1], { name: m[1], percent, copies });
+    } else if (name === "label") {
+      const m = /^([A-Za-z0-9_-]+)=([a-z]+)$/.exec(value);
+      if (!m || !LABELS.includes(m[2])) fail(`--label must be <component>=<${LABELS.join("|")}>, got "${value}"`, example);
+      if (labels.has(m[1])) fail(`--label for ${m[1]} given more than once`, example);
+      labels.set(m[1], m[2]);
+    } else {
+      if (seen.has(name)) fail(`--${name} given more than once`, example);
+      seen.set(name, value);
+    }
+  }
+  if (components.size === 0) fail("--component is required", AVAILABILITY_FLAGS.component);
+  for (const name of labels.keys()) {
+    if (!components.has(name)) fail(`--label names an unknown component "${name}"`, AVAILABILITY_FLAGS.label);
+  }
+  const list = [...components.values()].map((c) => ({ ...c, label: labels.get(c.name) || "assumed" }));
+  const digits = list.reduce((sum, c) => sum + (c.percent.decimals + 2) * Number(c.copies), 0);
+  if (digits > MAX_FRACTION_DIGITS) {
+    fail(`the exact result needs more than ${MAX_FRACTION_DIGITS} digits: use fewer copies or decimals`, AVAILABILITY_FLAGS.component);
+  }
+  const lang = seen.get("lang") ?? "en";
+  if (lang !== "en" && lang !== "pt") fail(`--lang must be en or pt, got "${lang}"`, AVAILABILITY_FLAGS.lang);
+  const days = seen.get("period-days") ?? "365";
+  if (!/^[0-9]{1,100}$/.test(days) || BigInt(days) === 0n) {
+    fail(`--period-days must be a positive whole number of up to 100 digits, got "${days.slice(0, 40)}"`, AVAILABILITY_FLAGS["period-days"]);
+  }
+  const target = seen.has("target") ? parsePercent(seen.get("target"), "--target", AVAILABILITY_FLAGS.target) : null;
+  return { components: list, target, days: rat(BigInt(days)), lang, json };
+}
+
+function computeAvailability({ components, target, days }) {
+  const one = rat(1n);
+  const complement = (a) => rat(one.n * a.d - a.n, a.d);
+  const downtime = (a) => mul(mul(complement(a), days), rat(MINUTES_PER_DAY));
+  const groups = components.map(({ percent, copies }) => {
+    const down = complement(div(percent.value, rat(100n)));
+    return complement(rat(down.n ** copies, down.d ** copies));
+  });
+  const total = groups.reduce(mul, one);
+  const calc = { groups, total, downtime: downtime(total) };
+  if (target) {
+    const wanted = div(target.value, rat(100n));
+    calc.allowed = downtime(wanted);
+    calc.met = cmp(total, wanted) >= 0;
+  }
+  return calc;
+}
+
+const AVAILABILITY_TEXT = {
+  en: {
+    title: "System design availability",
+    names: { target: "target", days: "period-days" },
+    copies: (n) => `${n} copies in parallel`,
+    total: "total, in series",
+    downtime: "expected downtime",
+    allowed: "allowed downtime",
+    period: (days) => `in ${days} ${days === "1" ? "day" : "days"}`,
+    met: "meets the target",
+    notMet: "does not meet the target",
+    noTarget: "target: not given, no verdict",
+    truncated: "truncated; exact",
+    rounded: "rounded; exact",
+    note: "copies in parallel assume independent failures; a shared region, deploy or credential breaks that assumption",
+    notePrefix: "note",
+  },
+  pt: {
+    title: "Disponibilidade do desenho",
+    names: { target: "meta", days: "periodo em dias" },
+    copies: (n) => `${n} copias em paralelo`,
+    total: "total, em serie",
+    downtime: "tempo fora do ar esperado",
+    allowed: "tempo fora do ar permitido",
+    period: (days) => `em ${days} ${days === "1" ? "dia" : "dias"}`,
+    met: "atende a meta",
+    notMet: "nao atende a meta",
+    noTarget: "meta: nao informada, sem veredito",
+    truncated: "truncado; exato",
+    rounded: "arredondado; exato",
+    note: "copias em paralelo supoem falhas independentes; regiao, publicacao ou credencial em comum quebra essa premissa",
+    notePrefix: "nota",
+  },
+};
+
+// Truncated, never rounded: 99.99999 % must not show up as 100 %.
+function percentText(a, lang) {
+  const scaled = a.n * 1000000n;
+  const shown = `${fmt(rat(scaled / a.d, 10000n), 4, lang)} %`;
+  return scaled % a.d === 0n ? shown : `${shown} (${AVAILABILITY_TEXT[lang].truncated}: ${exact(a)})`;
+}
+
+function minutesText(a, lang, withExact = roundedToZero(a, 1)) {
+  const shown = `${rate(a, lang)} min`;
+  return withExact ? `${shown} (${AVAILABILITY_TEXT[lang].rounded}: ${exact(a)})` : shown;
+}
+
+function availabilityAssumptions({ components, target, days, lang }) {
+  const percent = (p) => `${fmt(p.value, p.decimals, lang)} %`;
+  const rows = components.map((c) => ({
+    input: c.name,
+    value: c.copies > 1n ? `${percent(c.percent)} x${c.copies}` : percent(c.percent),
+    label: c.label,
+  }));
+  if (target) rows.push({ input: "target", value: percent(target), label: "target" });
+  rows.push({ input: "period-days", value: count(days, lang), label: "assumed" });
+  return rows;
+}
+
+function renderAvailabilityText(parsed, calc) {
+  const { components, target, days, lang } = parsed;
+  const t = AVAILABILITY_TEXT[lang];
+  const names = { target: t.names.target, "period-days": t.names.days };
+  // A component may be called "target" too: only the last rows are the mode's own inputs.
+  const rows = availabilityAssumptions(parsed).map((row, i) => ({ ...row, input: i < components.length ? row.input : names[row.input] }));
+  const period = t.period(count(days, lang));
+  const lines = [t.title, "", TEXT[lang].inputs];
+  for (const row of rows) lines.push(`  ${row.input}: ${row.value} [${row.label}]`);
+  lines.push("", TEXT[lang].results);
+  components.forEach((c, i) => {
+    if (c.copies > 1n) lines.push(`  ${c.name}, ${t.copies(c.copies)}: ${percentText(calc.groups[i], lang)}`);
+  });
+  lines.push(`  ${t.total}: ${percentText(calc.total, lang)}`);
+  // Two different values that round to the same text would contradict the verdict below them.
+  const tied = target && cmp(calc.downtime, calc.allowed) !== 0 && rate(calc.downtime, lang) === rate(calc.allowed, lang);
+  lines.push(`  ${t.downtime} ${period}: ${minutesText(calc.downtime, lang, tied || undefined)}`);
+  if (target) {
+    lines.push(`  ${t.allowed} ${period}: ${minutesText(calc.allowed, lang, tied || undefined)}`, `  ${calc.met ? t.met : t.notMet}`);
+  } else {
+    lines.push(`  ${t.noTarget}`);
+  }
+  lines.push("", TEXT[lang].assumptionsTitle);
+  for (const row of rows) lines.push(`  - ${row.input} = ${row.value} [${row.label}]`);
+  if (components.some((c) => c.copies > 1n)) lines.push("", `${t.notePrefix}: ${t.note}`);
+  return `${lines.join("\n")}\n`;
+}
+
+function renderAvailabilityJson(parsed, calc) {
+  const { components, target, lang } = parsed;
+  const percent = (a) => ({ display: percentText(a, lang), exact: exact(a) });
+  const minutes = (a) => ({ display: minutesText(a, lang), exact: exact(a) });
+  return `${JSON.stringify({
+    schema: AVAILABILITY_SCHEMA,
+    components: components.map((c, i) => ({
+      name: c.name,
+      ...percent(div(c.percent.value, rat(100n))),
+      copies: Number(c.copies),
+      label: c.label,
+      group: percent(calc.groups[i]),
+    })),
+    total: percent(calc.total),
+    downtimeMinutes: minutes(calc.downtime),
+    target: target && {
+      ...percent(div(target.value, rat(100n))),
+      label: "target",
+      allowedDowntimeMinutes: minutes(calc.allowed),
+      met: calc.met,
+    },
+    assumptions: availabilityAssumptions(parsed),
+    notes: components.some((c) => c.copies > 1n) ? [AVAILABILITY_TEXT[lang].note] : [],
+  }, null, 2)}\n`;
+}
+
+function runAvailability(argv) {
+  const parsed = parseAvailabilityArgs(argv);
+  const calc = computeAvailability(parsed);
+  return parsed.json ? renderAvailabilityJson(parsed, calc) : renderAvailabilityText(parsed, calc);
+}
+
+function runVolume(argv) {
+  const parsed = parseArgs(argv);
+  const calc = compute(parsed.inputs, parsed.hasAlphabet);
+  return parsed.json ? renderJson(parsed, calc) : renderText(parsed, calc);
+}
+
 function main(argv) {
   try {
-    const parsed = parseArgs(argv);
-    const calc = compute(parsed.inputs, parsed.hasAlphabet);
-    process.stdout.write(parsed.json ? renderJson(parsed, calc) : renderText(parsed, calc));
+    process.stdout.write(argv[0] === "availability" ? runAvailability(argv.slice(1)) : runVolume(argv));
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
     process.stderr.write(`${e.message}\n`);

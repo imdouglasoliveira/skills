@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Completeness checker for a SYSTEM-DESIGN.md. It proves the document is complete (number, label, requirement,
-// trigger, failure row), not that the architecture is good. No network, no writes, only node: modules.
+// coverage, trigger, failure row), not that the architecture is good. Warnings never change the exit code.
+// No network, no writes, only node: modules.
 //
 // Usage: node check-design.mjs <SYSTEM-DESIGN.md> [--json]
 // Exit: 0 no findings, 1 findings, 2 file missing, unreadable, empty, no recognized table or no requirement rows.
@@ -141,12 +142,15 @@ function splitIds(value) {
   return value.split(",").map((s) => s.trim()).filter((s) => s !== "");
 }
 
+const norm = (s) => s.trim().toLowerCase();
+
 function rowId(row, key, index) {
   return isEmptyCell(row[key]) && row[key].trim() === "" ? `row ${index + 1}` : row[key].trim();
 }
 
 function check(text) {
   const findings = [];
+  const warnings = [];
   const add = (code, section, id, message) => findings.push({ code, section, id, message });
   const sections = parseSections(text);
   const found = {};
@@ -235,14 +239,34 @@ function check(text) {
     }
   });
 
-  // External components: SD-05
+  // Requirements without an owner: SD-09. Without one of the two tables, SD-06 already names the cause.
+  if (found.components && found.decisions) {
+    const covered = new Set([...found.components, ...found.decisions].flatMap((row) => splitIds(row["Requirement IDs"])));
+    for (const [id, need] of needById) {
+      if (need === "now" && !covered.has(id)) {
+        add("SD-09", "2", id, 'no component or decision covers this "now" requirement: cite it in section 4 or 5, or change its Need');
+      }
+    }
+  }
+
+  // Failure rows: SD-05 (external, finding) and SD-10 (internal, warning)
   if (components.length > 0) {
     const failures = found.failures || [];
-    const norm = (s) => s.trim().toLowerCase();
     components.forEach((row, index) => {
-      if (row.Kind.trim() !== "external") return;
+      const kind = row.Kind.trim();
       const id = rowId(row, "Component", index);
       const match = failures.find((f) => norm(f.Dependency) === norm(row.Component));
+      if (kind === "internal" && found.failures && !isEmptyCell(row.Component)) {
+        if (!match || TABLES.failures.headers.some((h) => isEmptyCell(match[h]))) {
+          warnings.push({
+            code: "SD-10",
+            section: "6",
+            id,
+            message: 'internal component has no complete row in section 6: say how it fails, even if the answer is "restart it"',
+          });
+        }
+      }
+      if (kind !== "external") return;
       if (!match) {
         add("SD-05", "6", id, "external component has no row in section 6");
         return;
@@ -256,7 +280,7 @@ function check(text) {
   const section4 = sections.get(SECTIONS[4]);
   if (section4 && !hasMermaid(section4.lines)) add("SD-07", "4", "-", "section 4 has no mermaid block");
 
-  return { requirements: requirements.length, components: components.length, findings };
+  return { requirements: requirements.length, components: components.length, findings, warnings };
 }
 
 function main(argv) {
@@ -271,8 +295,10 @@ function main(argv) {
   if (json) {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   } else {
-    const lines = result.findings.map((f) => `${f.code} ${f.section} ${f.id}: ${f.message}`);
-    lines.push(`check-design: ${result.requirements} requirements, ${result.components} components, ${result.findings.length} findings`);
+    const line = (f) => `${f.code} ${f.section} ${f.id}: ${f.message}`;
+    const lines = [...result.findings.map(line), ...result.warnings.map((w) => `WARN ${line(w)}`)];
+    const warned = result.warnings.length > 0 ? `, ${result.warnings.length} warnings` : "";
+    lines.push(`check-design: ${result.requirements} requirements, ${result.components} components, ${result.findings.length} findings${warned}`);
     process.stdout.write(`${lines.join("\n")}\n`);
   }
   process.exit(result.findings.length === 0 ? 0 : 1);
