@@ -64,6 +64,25 @@ Optional: `--days-per-year`, `--replicas`, `--response-bytes`, `--alphabet <n>` 
 The output ends with the block of what the storage figure does not include and the list of assumptions with their
 labels. Paste both into the document. Bad input exits with code 2 and one line saying what to fix.
 
+## Availability
+
+A target such as 99.9 % is met by the whole chain, not by each piece. Pieces that a request cannot do without multiply,
+so three dependencies at 99.9 % in series give 99.7002 %, which misses 99.9 %. Copies of the same piece raise its number.
+
+```
+node scripts/estimate.mjs availability --component api=99.5x2 --component store=99.95 --target 99.9
+```
+
+`x2` means two copies in parallel. Optional: `--target`, `--period-days`, `--label <component>=<label>`, `--lang`,
+`--json`. The output gives the total, the expected downtime and, with a target, the allowed downtime and whether the
+total meets it. A missed target still exits with code 0: the calculator informs, and you decide.
+
+- Leave out what the request survives without, and say why (a cache with a direct read behind it, for example).
+- The parallel arithmetic assumes that copies fail independently. A shared region, deploy or credential breaks that
+  assumption, and the real number is lower.
+- A vendor's percentage is what the contract promises, not what you measured: label it, with its source and date.
+- When the target is missed, the answers are to take a piece out of the chain, add a copy, or change the target.
+
 ## Worked example: URL shortener
 
 Input: 100 million new URLs per day, 10 reads per write, 100 bytes per record, 10 years of 365 days. The result is
