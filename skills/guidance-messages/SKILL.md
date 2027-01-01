@@ -1,92 +1,123 @@
 ---
 name: guidance-messages
 description: >
-  Writes and reviews guidance messages (mensagens de orientação): the text that
-  helps someone who is stuck on a screen because something is missing or the action
-  cannot go on. Covers required field, error message, validation, toast, inline
-  notice, footer hint, one-line banner in a sidebar and help text. Pattern: name
-  what is missing with the control's own verb and end on the person's criterion
-  (pt-BR opens with "Falta", English opens with the verb).
+  Writes and reviews the text inside an interface so a person understands it at a
+  glance: field label, group title, state, counter, placeholder, button, empty list,
+  loading, failure, confirmation, success and the message for someone who is stuck
+  (mensagens de orientação). Starts from the words the product already uses, keeps one
+  name per concept and cuts text that does not help. For what is missing, pt-BR opens
+  with "Falta" and English opens with the verb.
 use-when:
   - writing or reviewing a required-field, error or validation message in an interface
   - a screen blocks or refuses to continue without saying what is missing
-  - defining a toast, an inline notice, a footer hint or a banner for a narrow panel
-  - reviewing state and action text in a web app, editor extension, mobile app or CLI form
+  - naming a field, a group of items, a state, a tab or a counter, or writing a placeholder
+  - defining a toast, an inline notice, a footer hint, an empty state or a confirmation
+  - reviewing all the text of a screen, or the same concept appears with two names
   - escrever ou revisar mensagens de orientação, campo obrigatório e texto de validação
+  - escolher rótulo, título de grupo, placeholder ou nome de estado de uma tela
 do-not-use-for:
   - marketing copy or long-form text
   - visual and UX review of a whole screen
   - error handling in code, such as exceptions and logs
   - the business rule of what is required (it lives in the backend, this skill only explains it)
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
   license: MIT
 ---
 
 # Guidance messages
 
-The reader is in the middle of a task and got stuck. In one read they need to know what is missing and how to fix it, without feeling they did something wrong. This applies to any project and any interface: web app, VS Code extension, mobile app, CLI form.
+The reader is in the middle of a task. They do not read the screen, they scan it. Each piece of text has one job: say what this is, what is happening, or what to do next. This applies to any interface: web app, editor extension, mobile app, CLI form.
 
-## The pattern
+## Order of work
 
-Name **what** is missing, with the **verb of the control** the person will press, and end on **their criterion**. Each language has its own opening:
+1. **List the words that already exist.** Before writing, search the product for the object and the action: labels, states, buttons, messages, on every surface. Keep the word in use. Two words for the same thing is a finding, whoever wrote it.
+2. **Delete first.** For each text, ask what the person would do differently without it. Nothing: it leaves. Title and help text that say the same thing become one.
+3. **Classify what is left** by the table below and write it by the pattern of its type.
+4. **Run the glance test.**
+5. **Deliver** the table of changes, and ask only about the names that appear on many screens.
 
-| Language | Form | Example |
+## Which text is this?
+
+| Type | The question it answers | Pattern |
 |---|---|---|
-| pt-BR | **Falta** + control verb + what + criterion | Falta escolher o voo de ida que melhor atende você |
-| English (GOV.UK style) | control verb + what + criterion | Choose the outbound flight that suits you best |
+| Field label | What goes here? | the thing, in the person's word, always visible |
+| Group title, tab | What is in here, and is it happening now? | the state of what is inside |
+| State on a row | What is going on with this? | what it is doing and since when, or what it waits for |
+| Counter | How many need me? | only if the number changes what the person does |
+| Placeholder | What does a good answer look like? | an example, never the label nor a rule |
+| Button | What happens if I press? | verb and object, repeated in the result |
+| Missing something | What do I still have to do? | **Falta** + control verb + what (pt-BR); control verb + what (English) |
+| System failure | What did not work, and now? | what did not happen + the way out |
+| Waiting | Is it working? | the action in progress + how much is left, when known |
+| Empty list | Is this right, and what now? | what will show here, or the first action |
+| Confirmation | What exactly will I lose? | the action and the object + the consequence + the same verb on the button |
+| Success | Did it work? | what was done, and "Undo" when it can be undone |
 
-The rules below say how to apply the pattern in the language of the interface. Both forms are the same message: the control verb, the exact thing, the person's criterion.
+Examples of each type in pt-BR and English, with what to avoid: `references/patterns.md`. Read it when writing more than one type or reviewing a whole screen.
 
-Alternatives that lost, and why:
+## Rules for every text
 
-- "Falta selecionar a opção de voo de ida mais adequada": the verb "selecionar" is not on the screen, "opção de voo" repeats the idea and "adequada" sounds like a bank form. English equivalent: "Select the most appropriate outbound flight option".
-- "Falta escolher seu voo de ida" / "Choose your outbound flight": short, but it does not say the person should compare the options.
+1. **One name per concept, in the whole product.** Group, row, button, notice, message and every surface use the same word. A synonym reads as a second thing.
+2. **The state in the name.** A title that fits both what runs and what waits tells nothing. "Running now" and "Waiting in line" need no help; "Jobs" and "Tests" do.
+3. **Only the exception gets text.** "Connected" on every row informs nothing. Write "Disconnected. Connect" on the one that failed.
+4. **The person's word, not the system's.** No internal name, code, status number or explanation of how it works inside.
+5. **The verb on the screen.** If the button says "Choose", the message says "choose" and the result says "chosen".
+6. **No blame and no noise.** No "invalid", "incorrect", "error", "please", "Required field:", "Are you sure?". In pt-BR, no "inválido", "incorreto", "erro", "por favor", "Tem certeza?". Address the person directly ("você" / "you").
+7. **The important word first,** because narrow panels cut the end. In a 280 px column, count on about 30 characters per line.
+8. **If a label needs help text, change the label.**
 
-## State and action
+## When something is missing
 
-Premise for any interface text: say the state and the action, short, without explaining how it works inside. Do not repeat the normal state on every line: "connected" on every row informs nothing. Only the exception gets text ("Disconnected. Connect").
+Name **what** is missing with the **verb of the control** the person will press. pt-BR opens with "Falta"; English opens with the verb, GOV.UK style.
 
-## Rules
+| Situation | pt-BR | English |
+|---|---|---|
+| Something to fill in | Falta escrever o título | Write the title |
+| Something to connect | Falta conectar a conta | Connect the account |
+| A choice among options to compare | Falta escolher o voo de ida que melhor atende você | Choose the outbound flight that suits you best |
 
-1. **The verb is the one on the screen.** If the button says "Choose", the message says "choose". If the way out is called "None of these suit me", the message repeats "suit". Never a synonym the person cannot find on the screen.
-2. **Name the exact field or part.** "the return flight", never "required field" nor a technical label.
-3. **One message per state.** Blank and "picked Other without writing anything" are different states and need different texts ("Falta escolher..." / "Choose..." versus "Falta contar qual voo de volta atende você" / "Tell us which return flight suits you").
-4. **Give the way out** when the person may want none of the options: "Se nenhum servir ou se não precisar dele, marque uma opção no fim da lista." / "If none suits you or you do not need one, pick the last option in the list."
-5. **No blame and no noise:** no "invalid", "incorrect", "error", "please", "Required field:" as an opening, no codes. In pt-BR, no "inválido", "incorreto", "erro", "por favor". Address the person directly ("você" / "you"), like the rest of the product.
-6. **Each place has its size.** The footer is a summary and does not follow the opening of the pattern:
+The person's criterion at the end ("que melhor atende você") is **only for a choice among options they should compare**. In a text field it is filler.
 
-   | Place | Form | Example (pt-BR / English) |
-   |---|---|---|
-   | Top notice (toast) | full sentence, no final period | Falta escolher o voo de volta que melhor atende você / Choose the return flight that suits you best |
-   | Top notice in an interface without toast (sidebar, narrow panel) | one-line banner with the action | Falta escolher o voo de volta. Escolher / Choose the return flight. Choose |
-   | Next to the field | **bold title.** detail with the way out | **Falta escolher o voo de volta que melhor atende você.** Se nenhum servir ou se não precisar dele, marque uma opção no fim da lista. / **Choose the return flight that suits you best.** If none suits you or you do not need one, pick the last option in the list. |
-   | Footer, above the button | short summary, without repeating the top | Falta o voo de volta / Return flight missing |
+- **Name the exact field or part:** "the return flight", never "required field".
+- **One message per state.** Blank and "picked Other without writing anything" need different texts.
+- **Give the way out** when the person may want none of the options: "If none suits you, pick the last option in the list."
+- **Plural joins, it does not stack:** two missing, one sentence ("Falta escolher os voos de ida e de volta que melhor atendem você" / "Choose the outbound and return flights that suit you best"; footer "Faltam os voos de ida e de volta" / "Outbound and return flights missing").
+- **Each place has its size.** The footer is a summary and does not follow the opening of the pattern:
 
-7. **Plural joins, it does not stack:** with two missing, one sentence ("Falta escolher os voos de ida e de volta que melhor atendem você" / "Choose the outbound and return flights that suit you best"; footer "Faltam os voos de ida e de volta" / "Outbound and return flights missing").
+  | Place | Form | Example (pt-BR / English) |
+  |---|---|---|
+  | Top notice (toast) | full sentence, no final period | Falta escolher o voo de volta que melhor atende você / Choose the return flight that suits you best |
+  | Narrow panel without toast | one line with the action | Falta escolher o voo de volta. Escolher / Return flight missing. Choose |
+  | Next to the field | **bold title.** detail with the way out | **Falta escolher o voo de volta que melhor atende você.** Se nenhum servir ou se não precisar dele, marque uma opção no fim da lista. / **Choose the return flight that suits you best.** If none suits you, pick the last option in the list. |
+  | Footer, above the button | short summary, without repeating the top | Falta o voo de volta / Return flight missing |
 
-## Behavior that goes with the message
+- Take the person to where it is fixed, in screen order, without hiding the question under a fixed header; when what is missing is text, put the cursor in the field. Mark it with text too ("Needs an answer"), never with color alone. The message disappears as soon as they answer.
 
-- Take the person to where it is fixed: the page, tab or part that is missing, in screen order (outbound before return).
-- Scroll to the question title without leaving it under a fixed header; when what is missing is text, put the cursor in the field.
-- Mark what is missing with text too ("Falta responder" / "Needs an answer" on the tab), never with color alone.
-- The message disappears as soon as the person answers.
+## The glance test
+
+Show one group title and one row to someone who never saw the screen (or to an agent that receives only those lines, without the code or the plan). They must answer, without guessing:
+
+1. What is this?
+2. Is it happening now, waiting, or finished?
+3. Is there anything for me to do?
+
+A wrong answer or an "it depends" means the name is wrong. Change the name, do not add an explanation.
+
+## Reviewing a screen
+
+Deliver one table: where, current text, problem, new text, and the type. Order by damage: first what makes the person act wrong, then what makes them stop, then two names for one thing, then what can be deleted. Say how many texts left the screen.
+
+Ask the owner only about a **name that appears on many screens** or a **new pattern**: two or three options, how each one reads, and your recommendation. Everything else, apply and report. Asking state by state costs more rounds than it saves.
 
 ## Where it lives and how to test it
 
-- The text of each state comes from one function in the domain of the feature (for example `noticeForLeg`, `summaryForLeg`, `guidanceForLeg`), never written loose in three components.
-- The test asserts the exact text of each state and of each place (top, next to the field, footer).
-- The rule of what is required stays in the backend (database, RPC, API). The message only explains it.
-
-## Review before delivering
-
-- Show the owner 2 to 4 options per state, with the reading of each, before applying.
-- Take a screenshot of each state on desktop and on mobile (390 px) and check that the message shows without scrolling.
+- The text of each state comes from one place in the domain of the feature (for example `noticeForLeg`, `summaryForLeg`), never loose in three components.
+- Tests assert the exact text of each state and place. One test per product checks the banned words of rule 6 and the names of rule 1 over all the texts.
+- The rule of what is required stays in the backend. The message only explains it.
+- Take a screenshot of each state at the widest and the narrowest size and check that the message shows without scrolling.
 
 ## Sources
 
-Origin: a pattern approved by the owner in a project skill, generalized here.
-
-- GOV.UK Design System, Radios: a specific message per state; "Select [what it is]" for a choice among several options.
-- Nielsen Norman Group, Error-Message Guidelines: close to the source, the person's language, problem and solution, no-blame tone, never color alone.
+The pattern for what is missing was approved by the owner in a project skill and generalized here. The rest comes from reviewing real screens and from the guides listed in `references/patterns.md`.
 
