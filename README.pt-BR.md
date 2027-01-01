@@ -2,7 +2,7 @@
 
 Skills gratuitas e open source para assistentes de IA que programam, escritas em Markdown. Funcionam com Claude Code, Codex, Gemini CLI, Antigravity, OpenCode e qualquer outra ferramenta que leia instruções em Markdown.
 
-Onze skills cobrem contrato de API, desenho de sistema, servidor MCP remoto, API oficial do WhatsApp, revisão de código, texto e trabalho feitos por IA, mensagens de interface, git e componentes Vue.js/WeWeb.
+Doze skills cobrem contrato de API, desenho de sistema, servidor MCP remoto, API oficial do WhatsApp, revisão de código, texto e trabalho feitos por IA, protótipo e texto de interface, git e componentes Vue.js/WeWeb.
 
 Versão em inglês: [README.md](README.md).
 
@@ -29,11 +29,12 @@ Versão em inglês: [README.md](README.md).
 | [ai-agent-vices](skills/ai-agent-vices/SKILL.md) | Revisa o processo que um agente de IA segue contra 18 vícios que deixam um resultado errado passar como pronto, do gate verde sobre conjunto vazio à espiral de correção. |
 | [ai-writing-patterns](skills/ai-writing-patterns/SKILL.md) | Detecta e remove 47 padrões de escrita de IA em prosa em inglês e pt-BR, e corrige a escrita (acentuação, crase, concordância, regência, vírgula, hífen, homófonos; erros comuns do inglês). O modo detect cita o padrão, a linha e o trecho, sem inferir autoria; o modo correct lista cada correção com linha, regra, nível e motivo, sem mexer em código, citação, dado ou nome próprio. |
 
-#### Texto de interface
+#### Interface
 
 | Skill | O que faz |
 |-------|-----------|
-| [guidance-messages](skills/guidance-messages/SKILL.md) | Escreve e revisa a mensagem que ajuda quem travou numa tela: nomeia o que falta com o verbo do controle, uma mensagem por estado, um tamanho para cada lugar (aviso do topo, campo, rodapé, painel estreito) e a saída. Exemplos em inglês e em pt-BR. |
+| [ui-poc](skills/ui-poc/SKILL.md) | Constrói o protótipo em que a pessoa clica para aprovar uma tela antes de qualquer código do produto: acha a decisão que ele precisa destravar, escolhe quanto do produto reconstruir (uma peça, um fluxo, uma área ou tudo), pergunta só o que muda a construção e entrega a tela limpa, já revisada por quem não a fez. O texto é em inglês, e a skill responde no idioma de quem pergunta. |
+| [guidance-messages](skills/guidance-messages/SKILL.md) | Escreve e revisa texto de interface que se entende batendo o olho: rótulo de campo e de botão, título de grupo, placeholder, estado, tela vazia, falha e a mensagem que ajuda quem travou. O título do grupo diz o que roda agora e o que espera, cada conceito tem um nome só e cada lugar tem um tamanho. Exemplos em inglês e em pt-BR. |
 
 #### Git
 
@@ -82,7 +83,7 @@ cp -r skills/* "$T/.claude/skills/"
 cp libraries/*.md "$T/.claude/libraries/"
 ```
 
-As skills ficam disponíveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server`, `/whatsapp-cloud-api-setup`, `/system-design`, `/rest-api-standard` e `/guidance-messages`.
+As skills ficam disponíveis como `/vue-weweb-dev`, `/weweb-debug`, `/conventional-commits`, `/ai-writing-patterns`, `/ai-code-vices`, `/ai-agent-vices`, `/mcp-remote-server`, `/whatsapp-cloud-api-setup`, `/system-design`, `/rest-api-standard`, `/guidance-messages` e `/ui-poc`.
 
 ### Codex, Antigravity e Gemini CLI
 
@@ -174,6 +175,16 @@ O `rest-api-standard` segue as RFCs 9457, 9110, 6585, 9745 e 8594, o OpenAPI 3.1
 - [SBB API Principles](https://schweizerischebundesbahnen.github.io/api-principles/): `412` e `428` em edição simultânea, `207` em lote, chave natural única e o sufixo `At` em data.
 - [Google AIP-193](https://google.aip.dev/193) e [orientação da Microsoft para API em microsserviços](https://learn.microsoft.com/en-us/azure/architecture/microservices/design/api-design): código de erro estável, e API que modela o domínio em vez do banco.
 - [CRUD APIs are Poor Design](https://codeopinion.com/crud-apis-are-poor-design/), de Derek Comartin: quando CRUD basta e quando um processo pede ação própria.
+
+O `ui-poc` tomou ideias das fontes abaixo, reescritas com palavras próprias. Nenhum texto nem código delas foi copiado, e nenhuma é dependência:
+
+- [Nielsen Norman Group, IA-Based View of Prototype Fidelity](https://www.nngroup.com/articles/ia-view-prototype/): quanto de um produto o protótipo cobre, em largura e em profundidade.
+- [everyinc/compound-engineering-plugin](https://github.com/everyinc/compound-engineering-plugin) (MIT): não fingir o que está em decisão, e recriar só o que a pergunta pede.
+- [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): a pergunta decide a forma, e a proposta se julga dentro da página real.
+- [gmickel/flow-next](https://github.com/gmickel/flow-next) (MIT): fato se testa; preferência se pergunta, uma vez.
+- [pwguler/skills](https://github.com/pwguler/skills) (MIT): rótulo curto, sem explicação na tela, componente real.
+- [anthropics/skills](https://github.com/anthropics/skills): nome pelo lado de quem usa a tela, e rascunho em texto antes do código.
+- [GOV.UK, Making prototypes](https://www.gov.uk/service-manual/design/making-prototypes): código de protótipo não vai para produção.
 
 ---
 
